@@ -1,0 +1,26 @@
+{
+  "age": 2,
+  "tour": 2,
+  "moi": {
+    "merveille": "Gizeh",
+    "pieces": 4,
+    "etages": 1,
+    "points_guerre": 0,
+    "defaites": 1,
+    "cartes": ["Chantier", "Presse I", "Scriptorium", "Atelier", "Autel", "Briqueterie"]
+  },
+  "voisin_gauche": {
+    "merveille": "Rhodes",
+    "pieces": 5,
+    "points_guerre": 2,
+    "cartes": ["Filon", "Fosse argileuse", "Caserne", "Palissade", "Verrerie I", "Théâtre", "Muraille"]
+  },
+  "voisin_droite": {
+    "merveille": "Éphèse",
+    "pieces": 6,
+    "defaites": 1,
+    "cartes": ["Cavité", "Exploitation forestière", "Bains", "Marché", "Métier à tisser I", "Comptoir est", "Aqueduc"]
+  },
+  "main": ["Laboratoire", "École", "Écuries", "Temple", "Fonderie", "Vignoble"],
+  "vues_chez_gauche": ["Champs de tir", "Statue", "Forum"]
+}
