@@ -33,9 +33,9 @@ select,input{min-height:44px;border:1px solid var(--trait);background:var(--bg);
 .plan .rond{grid-column:1/-1;display:grid;place-items:center;height:84px;border-radius:50%;background:var(--tuile2);border:3px solid #58b0b5;font:22px Forum,serif;text-align:center}
 .siege{background:var(--bg);color:var(--ink);border-radius:14px;padding:12px;display:grid;gap:8px;align-content:start}
 .style{gap:6px}.style select{flex:1 1 112px;width:auto}
-.siege.large{grid-column:1/-1}.siege label{font-size:14px;color:var(--doux)}
-@media(min-width:700px){.plan{grid-template-columns:1fr 1.1fr 1fr;grid-template-areas:". face ." "gauche rond droite" ". moi ."}.plan .rond{grid-area:rond;grid-column:auto;height:auto;min-height:150px}.s-moi{grid-area:moi;grid-column:auto!important}.s-face{grid-area:face;grid-column:auto!important}.s-gauche{grid-area:gauche}.s-droite{grid-area:droite}}
-@media(max-width:699px){.s-face{order:-1}.rond{order:0}.s-gauche,.s-droite{order:1}.s-moi{order:2}}
+.siege label{font-size:14px;color:var(--doux)}
+@media(min-width:700px){.plan{grid-template-columns:1fr 1.1fr 1fr;grid-template-areas:". face ." "gauche rond droite" ". moi ."}.plan .rond{grid-area:rond;height:auto;min-height:150px}.s-moi{grid-area:moi}.s-face{grid-area:face}.s-gauche{grid-area:gauche}.s-droite{grid-area:droite}}
+@media(max-width:699px){.siege.large{grid-column:1/-1}.s-face{order:-1}.rond{order:0}.s-gauche,.s-droite{order:1}.s-moi{order:2}}
 /* étapes */
 .pas{display:flex;gap:6px;margin-bottom:16px}.pas span{flex:1;padding:7px 4px;text-align:center;border-bottom:4px solid var(--trait);color:var(--doux);font-size:14px;font-weight:600}.pas .ici{border-color:var(--vif);color:var(--ink)}
 .cartes{display:grid;grid-template-columns:repeat(auto-fill,minmax(148px,1fr));gap:8px;margin:8px 0 14px}

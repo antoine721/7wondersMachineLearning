@@ -12,7 +12,7 @@ const NOM_NIVEAU = { debutant: 'Débutant', moyen: 'Moyen', fort: 'Fort' };
 const CLE = 'conseiller-7w', villes = D.merveilles.filter((_, i) => i % 2 === 0).map(m => m.nom.replace(' jour', ''));
 const places = N => N === 4 ? ['Toi', 'Gauche', 'En face', 'Droite'] : ['Toi', 'Gauche', 'Droite'];
 const neuf = () => ({ ecran: 'config', N: 4, w: [0, 2, 8, 6], noms: ['', '', '', ''], styles: Array(4).fill('equilibre'), niveaux: ['fort', 'moyen', 'moyen', 'moyen'], age: 0, tour: 0, sel: [], coups: [], corrige: -1 });
-let S = neuf(), passe = [], erreur = '', ageFiche = 0;
+let S = neuf(), passe = [], erreur = '', ageFiche = 0, doigt = false;
 
 const brut = s => ({ ...s, e: s.e && { ...s.e, loc: [...s.e.loc], J: [...s.e.J], K: [...s.e.K] } });
 const vif = s => ({ ...s, e: s.e && { ...s.e, loc: Int8Array.from(s.e.loc), J: Int32Array.from(s.e.J), K: Int8Array.from(s.e.K) } });
@@ -64,7 +64,7 @@ function recevoir(res) {
   for (const [m, r] of res) calcul.de.get(m).forEach((c, i) => { c.g.set(m, r[i][0]); c.pts += r[i][1]; });
   estimer();
   if (calcul.cands[0].g.size >= 700 || Date.now() - calcul.debut > 45000) arreter();
-  if (S.phase === 'conseil' && S.ecran === 'jeu' && location.hash !== '#fiche') dessinerRangs();
+  if (S.phase === 'conseil' && S.ecran === 'jeu' && location.hash !== '#fiche' && (calcul.fini || Date.now() - calcul.dessin > 900) && !doigt) dessinerRangs();
 }
 // L'avis du réseau compte comme 100 simulations : il corrige le hasard des petits échantillons.
 function estimer() {
@@ -127,7 +127,9 @@ function vueConseil() {
 }
 function dessinerRangs() {
   const ol = $('#rangs'); if (!ol) return;
-  const l = calcul.cands, m = l[0], total = l.reduce((s, c) => s + c.n, 0), proches = l.filter(c => c !== m && m.est - c.est < 2 * c.err).length;
+  calcul.dessin = Date.now();
+  const l = calcul.cands, m = l?.[0]; if (!m) return;
+  const total = l.reduce((s, c) => s + c.n, 0), proches = l.filter(c => c !== m && m.est - c.est < 2 * c.err).length;
   $('#etat').textContent = `${total.toLocaleString('fr')} fins de partie jouées${calcul.fini ? '.' : ', le calcul s’affine…'} ${total > 200 ? proches ? `Le premier et ${proches > 1 ? `les ${proches} suivants sont` : 'le suivant sont'} presque à égalité.` : 'Le premier se détache nettement.' : ''}`;
   ol.innerHTML = l.map((c, i) => {
     const t = titreCoup(c.coup), r = i < 4 ? raisons(S.e, c.coup) : [];
@@ -287,6 +289,9 @@ const actes = {
   agef(b) { ageFiche = +b.dataset.n; return 'ici'; },
 };
 function recalculer() { if (S.phase === 'conseil') oublier(); }
+// Ne pas redessiner sous un doigt posé : le clic serait perdu
+addEventListener('pointerdown', () => { doigt = true; });
+for (const t of ['pointerup', 'pointercancel']) addEventListener(t, () => setTimeout(() => { doigt = false; if (calcul.fini && S.phase === 'conseil') dessinerRangs(); }, 350));
 document.addEventListener('click', ev => {
   const b = ev.target.closest('[data-a]'); if (!b) return;
   let ici; try { ici = actes[b.dataset.a](b); } catch (x) { erreur = x.message; }
