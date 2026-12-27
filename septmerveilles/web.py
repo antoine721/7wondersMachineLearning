@@ -6,6 +6,7 @@ from pathlib import Path
 import numpy as np
 
 from . import donnees as d
+from .partie import NIVEAUX, STYLES
 
 WEB = Path(__file__).resolve().parent.parent / "web"
 
@@ -31,6 +32,17 @@ def modele_js(net):
     return "self.MODELE=" + json.dumps({"poids": poids}, separators=(",", ":")) + ";\n"
 
 
+def fiche_js():
+    """Analyse à 4 joueurs et conseils rédigés à partir d'elle (web/conseils.txt)."""
+    analyse = WEB.parent / "resultats" / "analyse_4_joueurs.json"
+    conseils = WEB / "conseils.txt"
+    x = {"styles_ia": STYLES, "niveaux_ia": NIVEAUX,
+         "analyse": json.loads(analyse.read_text()) if analyse.exists() else None,
+         "conseils": conseils.read_text().splitlines() if conseils.exists() else []}
+    return "self.FICHE=" + json.dumps(x, ensure_ascii=False, separators=(",", ":")) + ";\n"
+
+
 def exporter(net, dossier=WEB):
     Path(dossier, "donnees.js").write_text(donnees_js())
     Path(dossier, "modele.js").write_text(modele_js(net))
+    Path(dossier, "fiche.js").write_text(fiche_js())

@@ -37,6 +37,39 @@ const [w]=M.derouler(M.tirerMonde(e,0),Array(e.N).fill(.3),Array(e.N).fill(Array
 dit('partie finie',Math.round(w.reduce((a,b)=>a+b)*1e6),1e6);
 console.log('OK',nb);
 """
+SUIVI = """
+const fs=require('fs'),vm=require('vm');global.self=global;
+for(const f of ['donnees.js','modele.js'])vm.runInThisContext(fs.readFileSync(process.argv[2]+'/'+f,'utf8'));
+for(const f of ['moteur.js','suivi.js'])vm.runInThisContext(fs.readFileSync(process.argv[3]+'/'+f,'utf8').replace(/if \\(typeof module.*/,''));
+vm.runInThisContext(`
+let tours=0,plus=0;const z=Array(9).fill(0);
+for(let g=0;g<60;g++){
+  graine(g);const N=3+g%2,villes=melange([0,1,2,3,4,5,6]).slice(0,N);if(g%3==0&&!villes.includes(4))villes[g%N]=4;if(g%3==1&&!villes.includes(6))villes[g%N]=6;
+  const W=villes.map(v=>2*v+(alea()<.6?1:0)),v=creerPartie(W),s=creerPartie(W);distribuer(v);
+  for(;;){
+    tours++;const noms=maMain(v).map(c=>D.noms[c]);
+    definirMain(s,noms);
+    if(JSON.stringify(maMain(s).map(c=>D.noms[c]).sort())!==JSON.stringify(noms.sort()))throw Error('main');
+    raisons(s,actionsLegales(s,0)[0]);const m0=tirerMonde(s,0);
+    for(let h=0;h<N;h++)if(m0.loc.filter(c=>c===h).length!==7-s.tour)throw Error('monde');
+    const coups=[],vus=[];
+    for(let p=0;p<N;p++){
+      const l=actionsLegales(v,p).filter(x=>!(x[0]&4)),x=l[Math.floor(alea()*l.length)];coups.push(x);
+      const mode=x[0]&3,nom=D.noms[x[0]>>3];
+      vus.push(p?coupAdverse(s,p,mode===1?ETAGE:mode===2?JETE:nom):actionsLegales(s,0).find(y=>(y[0]&7)===(x[0]&7)&&D.noms[y[0]>>3]===nom));
+    }
+    const r=jouerTour(v,coups),q=joueDouble(v),f=finaliser(s,vus);
+    if(f.reprise!==r||f.septieme!==q)throw Error('pouvoir');
+    if(q>=0){plus++;const x=actionsLegales(v,q).filter(y=>!(y[0]&4))[0],m=x[0]&3;poser(v,q,...x);encaisser(v,q,...x);connue(v,x[0]>>3);
+      jouerEnPlus(s,q,q?coupAdverse(s,q,m===1?ETAGE:m===2?JETE:D.noms[x[0]>>3]):actionsLegales(s,0).find(y=>(y[0]&7)===(x[0]&7)&&D.noms[y[0]>>3]===D.noms[x[0]>>3]));}
+    if(r>=0){const l=notesDefausse(v,r);if(l.length){plus++;reprendre(v,r,l[0][0]);ajouterCarte(s,r,D.noms[l[0][0]]);s.J[r*NJ]=v.J[r*NJ];}}
+    if(JSON.stringify([...v.J])!==JSON.stringify([...s.J]))throw Error('J '+g+' '+v.age+' '+v.tour);
+    const a=finDeTour(v),b=passer(s);if(a!==b)throw Error('fin');if(a)break;
+  }
+  for(let p=0;p<N;p++)if(score(v,p)!==score(s,p))throw Error('score');
+}
+console.log('OK',tours,plus);`);
+"""
 
 
 @pytest.mark.skipif(not shutil.which("node"), reason="node absent")
@@ -79,3 +112,12 @@ def test_moteur_js_identique(tmp_path):
     (tmp_path / "t.js").write_text(JS)
     r = subprocess.run(["node", tmp_path / "t.js", tmp_path, WEB / "moteur.js"], capture_output=True, text=True)
     assert r.stdout.startswith("OK"), r.stdout[:1500] + r.stderr[:1500]
+
+
+@pytest.mark.skipif(not shutil.which("node"), reason="node absent")
+def test_suivi_d_une_vraie_partie(tmp_path):
+    """La page, qui ne voit que les cartes posées, retrouve pièces, guerres et scores exacts."""
+    exporter(nouveau_reseau(16, 16, 3), tmp_path)
+    (tmp_path / "s.js").write_text(SUIVI)
+    r = subprocess.run(["node", tmp_path / "s.js", tmp_path, WEB], capture_output=True, text=True)
+    assert r.stdout.startswith("OK"), r.stdout[:1500] + r.stderr[:2500]

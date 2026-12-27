@@ -171,6 +171,7 @@ function score(e, p) { // remplit S : militaire, trésor, merveille, civil, scie
   }
   return S[0] + S[1] + S[2] + S[3] + S[4] + S[5] + S[6];
 }
+const detailPoints = () => [...S]; // détail du dernier score() calculé
 function guerre(e) {
   const { J, N } = e;
   for (let p = 0; p < N; p++) for (const v of [(p + 1) % N, (p + N - 1) % N]) {
@@ -338,11 +339,19 @@ function demi(b64) { // base64 de float16 -> Float32Array
   return r;
 }
 const [W1, B1, W2, B2, W3, B3] = MODELE.poids.map(demi), H1 = B1.length, H2 = B2.length;
-const h1 = new Float32Array(H1), h2 = new Float32Array(H2);
-function evaluer() {
-  h1.set(B1); h2.set(B2);
-  for (let i = 0; i < n; i++) { const v = val[i], o = idx[i] * H1; for (let j = 0; j < H1; j++) h1[j] += v * W1[o + j]; }
-  for (let i = 0; i < H1; i++) if (h1[i] > 0) { const v = h1[i], o = i * H2; for (let j = 0; j < H2; j++) h2[j] += v * W2[o + j]; }
+// D'un coup à l'autre, presque rien ne change dans la description : on garde la 1re couche du
+// joueur k et on n'ajoute que les différences (exact, et plusieurs fois plus rapide).
+const memoire = [0, 1, 2, 3].map(() => ({ f: new Float64Array(NF), h: Float64Array.from(B1), idx: new Int32Array(500), n: 0 }));
+const nv = new Float64Array(NF), h2 = new Float32Array(H2);
+function evaluer(k) {
+  const m = memoire[k], { f, h } = m;
+  const change = i => { const v = nv[i] - f[i]; if (v !== 0) { f[i] = nv[i]; const o = i * H1; for (let j = 0; j < H1; j++) h[j] += v * W1[o + j]; } };
+  for (let i = 0; i < n; i++) nv[idx[i]] += val[i];
+  for (let i = 0; i < m.n; i++) change(m.idx[i]);
+  for (let i = 0; i < n; i++) { change(idx[i]); m.idx[i] = idx[i]; }
+  for (let i = 0; i < n; i++) nv[idx[i]] = 0;
+  m.n = n; h2.set(B2);
+  for (let i = 0; i < H1; i++) if (h[i] > 0) { const v = h[i], o = i * H2; for (let j = 0; j < H2; j++) h2[j] += v * W2[o + j]; }
   let y = B3[0]; for (let j = 0; j < H2; j++) if (h2[j] > 0) y += h2[j] * W3[2 * j];
   return y;
 }
@@ -352,7 +361,7 @@ function noteCoup(e, p, a, g, d) { // logit de P(victoire) après ce coup
   if (!T.J || T.J.length !== e.J.length) T.J = new Int32Array(e.J.length);
   T.J.set(e.J); T.K.set(e.K.subarray(p * NC, (p + 1) * NC));
   poser(T, p, a, g, d); encaisser(T, p, a, g, d); T.K[a >> 3] = -2;
-  decrire(T, p, 0); return evaluer();
+  decrire(T, p, 0); return evaluer(p);
 }
 const sorte = a => (a & 3) === MERVEILLE ? 7 : (a & 3) === JETER ? 8 : D.couleur[a >> 3];
 function choisir(e, p, temp, biais) {
@@ -370,7 +379,7 @@ function notesDefausse(e, p) {
   const l = [];
   for (let c = 0; c < NC; c++) if (e.loc[c] === DEFAUSSE && !dejaConstruite(e.loc, p, c)) {
     const f = copie(e); poserCarte(f, p, c); f.J[p * NJ + PIECES] += piecesCarte(f, p, c);
-    decrire(f, p, p * NC); l.push([c, evaluer()]);
+    decrire(f, p, p * NC); l.push([c, evaluer(p)]);
   }
   return l.sort((a, b) => b[1] - a[1]);
 }
@@ -389,4 +398,12 @@ function derouler(e, temp, biais, jf, coup) {
     if (finDeTour(e)) return partsDeVictoire(e);
   }
 }
-if (typeof module !== 'undefined') module.exports = { actionsLegales, noteCoup, score, S, resoudreTour, finDeTour, tirerMonde, derouler, graine, copie, NJ, NC, NF };
+// Pour chaque monde (graine) : parts de victoire et écart de points de chaque coup
+function simuler(e, coups, mondes, temp, biais) {
+  return mondes.map(g => [g, coups.map(coup => {
+    graine(g * 7919 + 13);
+    const [w, t] = derouler(tirerMonde(e, 0), temp, biais, 0, coup);
+    return [w[0], t[0] - Math.max(...t.slice(1))];
+  })]);
+}
+if (typeof module !== 'undefined') module.exports = { actionsLegales, noteCoup, score, S, resoudreTour, finDeTour, tirerMonde, derouler, graine, copie, simuler, joueDouble, choisir, distribuer, NJ, NC, NF };

@@ -1,0 +1,74 @@
+<!DOCTYPE html>
+<html lang="fr"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Conseiller 7 Wonders</title>
+<meta name="claude:search" content="Assistant pour une partie de 7 Wonders (deuxième édition) à 3 ou 4 joueurs. On saisit sa main et ce que posent les autres ; la page simule des centaines de fins de partie et classe les coups par chance de victoire. Une fiche de stratégie donne la valeur mesurée de chaque carte. Aspect : bandeau turquoise, cartes aux couleurs du jeu.">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Figtree:wght@400;600;800&family=Forum&display=swap">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#ffffff,#0b1719);--ink:light-dark(#10272a,#e6f1f0);--doux:light-dark(#54696b,#9db5b4);--pan:light-dark(#e9f3f2,#13272a);--trait:light-dark(#c3d8d6,#28464a);--tuile:#0a5f67;--tuile2:#0d7780;--vif:#d94a26;
+--brun:#875733;--gris:#6d7c85;--bleu:#2263b0;--jaune:#e3ad1f;--rouge:#bd3228;--vert:#28803f;--violet:#704198}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 Figtree,system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3{font-family:Forum,Georgia,serif;font-weight:400;line-height:1.1;margin:0}
+h1{font-size:30px}h2{font-size:28px}h3{font-size:21px}p{margin:0 0 12px;max-width:68ch}
+header{background:var(--tuile);color:#fff;padding:14px max(16px,calc(50vw - 480px)) 0}
+header .haut{display:flex;gap:10px;align-items:center;justify-content:space-between}
+nav{display:flex;gap:4px;margin-top:10px}
+nav a{color:#fff;text-decoration:none;padding:11px 16px;border-radius:10px 10px 0 0;font-weight:600;min-height:44px}
+nav a[aria-current=page]{background:var(--bg);color:var(--ink)}
+main{padding:20px max(16px,calc(50vw - 480px)) 60px}
+section{margin-bottom:30px}
+button,select,input{font:inherit;font-size:16px;color:inherit}
+button{min-height:44px;border:1px solid var(--trait);background:var(--pan);border-radius:10px;padding:8px 14px;cursor:pointer;font-weight:600}
+button:disabled{opacity:.45;cursor:default}
+button.go{background:var(--vif);border-color:var(--vif);color:#fff;font-size:18px;padding:12px 20px}
+header button{background:var(--tuile2);border-color:#3d979e;color:#fff}
+select,input{min-height:44px;border:1px solid var(--trait);background:var(--bg);border-radius:10px;padding:6px 10px;width:100%}
+:focus-visible{outline:3px solid var(--vif);outline-offset:2px}
+.ligne{display:flex;gap:10px;align-items:center;flex-wrap:wrap}.doux{color:var(--doux);font-size:14px}
+.err{background:var(--vif);color:#fff;padding:10px 14px;border-radius:10px;margin-bottom:14px}
+/* plan de table */
+.plan{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;background:var(--tuile);margin:0 calc(-1*max(16px,50vw - 480px)) 20px;padding:20px max(16px,calc(50vw - 480px)) 26px;color:#fff}
+.plan .rond{grid-column:1/-1;display:grid;place-items:center;height:84px;border-radius:50%;background:var(--tuile2);border:3px solid #58b0b5;font:22px Forum,serif;text-align:center}
+.siege{background:var(--bg);color:var(--ink);border-radius:14px;padding:12px;display:grid;gap:8px;align-content:start}
+.style{gap:6px}.style select{flex:1 1 112px;width:auto}
+.siege.large{grid-column:1/-1}.siege label{font-size:14px;color:var(--doux)}
+@media(min-width:700px){.plan{grid-template-columns:1fr 1.1fr 1fr;grid-template-areas:". face ." "gauche rond droite" ". moi ."}.plan .rond{grid-area:rond;grid-column:auto;height:auto;min-height:150px}.s-moi{grid-area:moi;grid-column:auto!important}.s-face{grid-area:face;grid-column:auto!important}.s-gauche{grid-area:gauche}.s-droite{grid-area:droite}}
+@media(max-width:699px){.s-face{order:-1}.rond{order:0}.s-gauche,.s-droite{order:1}.s-moi{order:2}}
+/* étapes */
+.pas{display:flex;gap:6px;margin-bottom:16px}.pas span{flex:1;padding:7px 4px;text-align:center;border-bottom:4px solid var(--trait);color:var(--doux);font-size:14px;font-weight:600}.pas .ici{border-color:var(--vif);color:var(--ink)}
+.cartes{display:grid;grid-template-columns:repeat(auto-fill,minmax(148px,1fr));gap:8px;margin:8px 0 14px}
+.c{display:flex;align-items:center;gap:8px;text-align:left;border:0;color:#fff;border-radius:8px;padding:8px 10px;line-height:1.15;font-size:15px;min-height:46px;justify-content:space-between}
+.c.pris{box-shadow:0 0 0 3px var(--bg),0 0 0 6px var(--vif)}.c b{background:#fff;color:#111;border-radius:9px;padding:0 7px;font-size:14px}
+.brun{background:var(--brun)}.gris{background:var(--gris)}.bleu{background:var(--bleu)}.jaune{background:var(--jaune);color:#241a00}.rouge{background:var(--rouge)}.vert{background:var(--vert)}.violet{background:var(--violet)}.neutre{background:#3d5659}
+.barre{position:sticky;bottom:0;background:var(--bg);padding:10px 0;display:flex;gap:12px;align-items:center;justify-content:space-between;border-top:1px solid var(--trait);z-index:2}
+/* conseil */
+ol.rangs{list-style:none;margin:0;padding:0}.rangs li{padding:14px 0;border-bottom:1px solid var(--trait);display:grid;grid-template-columns:minmax(0,1fr) auto;gap:4px 14px;align-items:center}
+.rangs li:first-child{background:var(--pan);margin:0 -12px;padding:16px 12px;border-radius:12px;border:0}
+.rangs li:first-child .nom{font:26px/1.15 Forum,serif}
+.nom{font-weight:600;font-size:17px}.nom i{display:inline-block;width:14px;height:14px;border-radius:4px;margin-right:8px;vertical-align:-1px}
+.pc{font-size:24px;font-weight:800;text-align:right;font-variant-numeric:tabular-nums}.jauge{grid-column:1/-1;height:9px;border-radius:5px;background:var(--trait);overflow:hidden}.jauge div{height:100%;border-radius:5px}
+.pq{color:var(--doux);font-size:14px}.rangs button{padding:6px 12px}
+/* table */
+.gens{display:grid;grid-template-columns:repeat(auto-fit,minmax(270px,1fr));gap:14px}
+.gens article{background:var(--pan);border-radius:14px;padding:14px}
+.gens .tete{display:flex;justify-content:space-between;gap:8px;align-items:baseline}.gens .pts{font-weight:800;font-size:22px}
+.mini{display:flex;flex-wrap:wrap;gap:4px;margin:10px 0}.mini span,.mini button{color:#fff;font-size:13px;padding:2px 7px;border-radius:5px;border:0;min-height:0;font-weight:600}.mini .jaune{color:#241a00}.mini button{min-height:34px}
+.plus{display:grid;grid-template-columns:1fr 44px 40px 44px;gap:6px;align-items:center;margin:4px 0;font-size:15px}.plus button{padding:0}.plus b{text-align:center;font-variant-numeric:tabular-nums}
+details{margin-top:8px}summary{cursor:pointer;font-weight:600;min-height:36px;padding:6px 0}
+/* fiche */
+.fb{display:grid;grid-template-columns:minmax(0,11em) minmax(0,1fr) 5.4em;gap:10px;align-items:center;padding:4px 0;font-size:15px}
+.fb .axe{position:relative;height:16px;background:linear-gradient(var(--trait),var(--trait)) 50%/1px 100% no-repeat}.fb .axe div{position:absolute;top:0;bottom:0;border-radius:3px}
+.fb span:last-child{text-align:right;font-variant-numeric:tabular-nums;font-size:14px}.fb.flou{opacity:.6}
+.deux{display:grid;gap:0 40px}@media(min-width:760px){.deux{grid-template-columns:1fr 1fr}}
+.onglets{display:flex;gap:8px;margin:12px 0}.onglets button[aria-pressed=true]{background:var(--tuile);color:#fff}
+.regles{padding-left:1.2em;max-width:70ch}.regles li{margin-bottom:9px}
+.scroll{overflow-x:auto}table{border-collapse:collapse;width:100%;font-size:14px}td,th{padding:7px 8px;text-align:right;border-bottom:1px solid var(--trait)}td:first-child,th:first-child{text-align:left}
+</style></head><body>
+<header><div class="haut"><h1 id="titre">Conseiller 7 Wonders</h1><div class="ligne"><button id="annuler" data-a="annuler" hidden>Annuler</button></div></div>
+<nav><a href="#partie">Ma partie</a><a href="#fiche">Fiche de stratégie</a></nav></header>
+<main id="app"><p>Chargement de l’IA…</p></main>
+<script src="donnees.js"></script><script src="modele.js"></script><script src="fiche.js"></script>
+<script src="moteur.js"></script><script src="suivi.js"></script><script src="page.js"></script>
+</body></html>

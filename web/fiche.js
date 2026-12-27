@@ -1,0 +1,1 @@
+self.FICHE={"styles_ia":{"equilibre":[0,0,0,0,0,0,0,0,0],"science":[0,0.3,-0.3,0,-0.5,1.5,0,-0.2,0],"militaire":[0,0,-0.2,0,1.5,-0.4,0,0,0],"civil":[0,0,1.2,0,-0.5,-0.4,0.3,0,0],"merveille":[0.3,0,0,0,0,0,0,1.5,0],"commerce":[0.2,0.2,0,1.2,-0.3,-0.3,0,0,0]},"niveaux_ia":{"fort":0.05,"moyen":0.3,"debutant":0.8},"analyse":null,"conseils":[]};
