@@ -1,6 +1,6 @@
-"""Cartes et merveilles : 7 Wonders, deuxième édition (2020), 3 joueurs, faces jour et nuit.
+"""Cartes et merveilles : 7 Wonders, deuxième édition (2020), 3 ou 4 joueurs, faces jour et nuit.
 
-Sources : liste des cartes à 3 joueurs et plateaux du wiki 7-wonders.fandom.com (les 14 plateaux
+Sources : listes des cartes et plateaux du wiki 7-wonders.fandom.com (les 14 plateaux
 ont été comparés à leurs photos), règles officielles de Repos Production.
 
 C'est le seul fichier à modifier pour corriger une carte.
@@ -42,6 +42,16 @@ AGE_1 = [
     ("Atelier", "vert", "V", "rouage", []),
     ("Scriptorium", "vert", "Y", "tablette", []),
 ]
+# Cartes ajoutées à 4 joueurs (certaines sont un second exemplaire)
+AGE_1_A_4 = [
+    ("Chantier", "brun", "", "B", []),
+    ("Filon", "brun", "", "M", []),
+    ("Excavation", "brun", "$", "P/A", []),
+    ("Puits", "bleu", "", 3, []),
+    ("Taverne", "jaune", "", None, []),
+    ("Tour de garde", "rouge", "A", 1, []),
+    ("Scriptorium", "vert", "Y", "tablette", []),
+]
 AGE_2 = [
     ("Scierie", "brun", "$", "BB", []),
     ("Carrière", "brun", "$", "PP", []),
@@ -52,7 +62,7 @@ AGE_2 = [
     ("Presse II", "gris", "", "Y", []),
     ("Aqueduc", "bleu", "PPP", 5, ["Bains"]),
     ("Temple", "bleu", "BAV", 4, []),
-    ("Statue", "bleu", "MMB", 4, []),
+    ("Statue", "bleu", "MMB", 4, ["Puits"]),
     ("Tribunal", "bleu", "AAT", 4, ["Scriptorium"]),
     ("Forum", "jaune", "AA", None, ["Comptoir est", "Comptoir ouest"]),
     ("Caravansérail", "jaune", "BB", None, ["Marché"]),
@@ -64,6 +74,15 @@ AGE_2 = [
     ("Laboratoire", "vert", "AAY", "rouage", ["Atelier"]),
     ("Bibliothèque", "vert", "PPT", "tablette", ["Scriptorium"]),
     ("École", "vert", "BY", "tablette", []),
+]
+AGE_2_A_4 = [
+    ("Scierie", "brun", "$", "BB", []),
+    ("Fonderie", "brun", "$", "MM", []),
+    ("Carrière", "brun", "$", "PP", []),
+    ("Briqueterie", "brun", "$", "AA", []),
+    ("Bazar", "jaune", "", None, []),
+    ("Place d'armes", "rouge", "MMB", 2, []),
+    ("Dispensaire", "vert", "MMV", "compas", ["Officine"]),
 ]
 AGE_3 = [
     ("Panthéon", "bleu", "AAMYTV", 7, ["Autel"]),
@@ -83,7 +102,15 @@ AGE_3 = [
     ("Académie", "vert", "PPPV", "compas", ["École"]),
     ("Étude", "vert", "BYT", "rouage", ["École"]),
 ]
-# 5 guildes sur 10 sont tirées au hasard à 3 joueurs (nombre de joueurs + 2)
+AGE_3_A_4 = [
+    ("Jardins", "bleu", "AAB", 5, ["Théâtre"]),
+    ("Port", "jaune", "BMT", None, ["Forum"]),
+    ("Chambre de commerce", "jaune", "AAY", None, []),
+    ("Cirque", "rouge", "AAAM", 3, ["Place d'armes"]),
+    ("Castrum", "rouge", "AABY", 3, []),
+    ("Université", "vert", "BBYV", "tablette", ["Bibliothèque"]),
+]
+# On en tire au hasard (nombre de joueurs + 2)
 GUILDES = [
     ("Guilde des travailleurs", "violet", "MMAPB", None, []),
     ("Guilde des artisans", "violet", "PPM", None, []),
@@ -96,7 +123,6 @@ GUILDES = [
     ("Guilde des magistrats", "violet", "BBBPT", None, []),
     ("Guilde des bâtisseurs", "violet", "PPPAAV", None, []),
 ]
-NB_GUILDES_EN_JEU = 5
 
 # (nom, ressource de départ, [(coût, points, effets)] par étage)
 # effets : bouclier(s), pieces (nombre), science (symbole au choix), brun / gris (ressource au
@@ -124,12 +150,31 @@ MERVEILLES = [
                                 ("BBB", 0, {"defausse": 1})]),
 ]
 
-CARTES = AGE_1 + AGE_2 + AGE_3 + GUILDES
+PAQUETS = [(AGE_1, 0, 3), (AGE_1_A_4, 0, 4), (AGE_2, 1, 3), (AGE_2_A_4, 1, 4), (AGE_3, 2, 3),
+           (AGE_3_A_4, 2, 4), (GUILDES, 2, 3)]
+CARTES = [c for paquet, _, _ in PAQUETS for c in paquet]
+AGE_DE = np.array([a for p, a, _ in PAQUETS for _ in p], np.int64)
+MIN_JOUEURS = np.array([m for p, _, m in PAQUETS for _ in p], np.int64)
 NC = len(CARTES)
+PREMIERE_GUILDE = NC - len(GUILDES)
 NOMS = [c[0] for c in CARTES]
-ID = {n: i for i, n in enumerate(NOMS)}
-AGE_DE = np.array([0] * 21 + [1] * 21 + [2] * 26, np.int64)
-PREMIERE_GUILDE = 58
+ID = {}  # nom -> premier exemplaire
+for _i, _n in enumerate(NOMS):
+    ID.setdefault(_n, _i)
+
+# Second exemplaire du même bâtiment (on ne peut pas construire les deux) : cartes grises des
+# âges I et II, et cartes doublées à 4 joueurs.
+JUMELLE = np.full(NC, -1, np.int64)
+for _n in ("Métier à tisser", "Verrerie", "Presse"):
+    JUMELLE[ID[_n + " I"]], JUMELLE[ID[_n + " II"]] = ID[_n + " II"], ID[_n + " I"]
+for _i, _n in enumerate(NOMS):
+    if ID[_n] != _i:
+        JUMELLE[_i], JUMELLE[ID[_n]] = ID[_n], _i
+# Numéro commun aux exemplaires d'un même bâtiment : c'est lui que voit le réseau
+CANON = np.array([min(i, j) if j >= 0 else i for i, j in enumerate(JUMELLE)], np.int64)
+NOM_ID = np.unique(CANON, return_inverse=True)[1].astype(np.int64)
+NN = int(NOM_ID.max()) + 1
+
 COULEUR = np.array([COULEURS.index(c[1]) for c in CARTES], np.int64)
 
 
@@ -139,6 +184,7 @@ def _cout(texte):
 
 COUT = np.array([_cout(c[2]) for c in CARTES], np.int64)
 COUT_PIECES = np.array([c[2].count("$") for c in CARTES], np.int64)
+SANS_COUT = (COUT.sum(1) == 0) & (COUT_PIECES == 0)
 PROD = np.array(
     [_cout(c[3]) if c[1] in ("brun", "gris") and "/" not in c[3] else [0] * 7 for c in CARTES],
     np.int64,
@@ -147,11 +193,6 @@ POINTS = np.array([c[3] if c[1] == "bleu" else 0 for c in CARTES], np.int64)
 BOUCLIERS = np.array([c[3] if c[1] == "rouge" else 0 for c in CARTES], np.int64)
 SYMBOLE = np.array([SYMBOLES.index(c[3]) if c[1] == "vert" else -1 for c in CARTES], np.int64)
 CHAINE = np.array([[ID[n] for n in c[4]] + [-1] * (2 - len(c[4])) for c in CARTES], np.int64)
-# Même bâtiment présent dans deux âges : on ne peut pas construire les deux.
-JUMELLE = np.full(NC, -1, np.int64)
-for _n in ("Métier à tisser", "Verrerie", "Presse"):
-    JUMELLE[ID[_n + " I"]], JUMELLE[ID[_n + " II"]] = ID[_n + " II"], ID[_n + " I"]
-
 NOMS_MERVEILLES = [m[0] for m in MERVEILLES]  # numéro // 2 = la cité, pair = jour
 NM = len(MERVEILLES)
 M_PROD = np.array([_cout(m[1]) for m in MERVEILLES], np.int64)
