@@ -12,6 +12,7 @@ from septmerveilles.partie import EXPERT, choisir, tour_complet
 from septmerveilles.reseau import MAX_ACTIFS, nouveau_reseau
 
 BASE = json.loads((Path(__file__).parent.parent / "exemples/situation.json").read_text())
+BASE.pop("sous_ma_merveille")  # les tests le remettent quand ils en ont besoin
 
 
 def test_exemple():
