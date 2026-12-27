@@ -1,0 +1,1557 @@
+{
+ "joueurs": 4,
+ "positions": 5000,
+ "essais_par_coup": 24,
+ "couleurs": [
+  {
+   "age": 1,
+   "sorte": "brun",
+   "gain": 2.8,
+   "marge": 0.7,
+   "n": 1299
+  },
+  {
+   "age": 1,
+   "sorte": "gris",
+   "gain": -1.1,
+   "marge": 1.0,
+   "n": 630
+  },
+  {
+   "age": 1,
+   "sorte": "bleu",
+   "gain": -2.4,
+   "marge": 0.9,
+   "n": 824
+  },
+  {
+   "age": 1,
+   "sorte": "jaune",
+   "gain": -5.9,
+   "marge": 0.8,
+   "n": 875
+  },
+  {
+   "age": 1,
+   "sorte": "rouge",
+   "gain": -1.3,
+   "marge": 1.0,
+   "n": 723
+  },
+  {
+   "age": 1,
+   "sorte": "vert",
+   "gain": -1.7,
+   "marge": 1.2,
+   "n": 530
+  },
+  {
+   "age": 1,
+   "sorte": "étage de merveille",
+   "gain": -3.9,
+   "marge": 1.2,
+   "n": 464
+  },
+  {
+   "age": 1,
+   "sorte": "défausser",
+   "gain": -6.2,
+   "marge": 0.6,
+   "n": 1712
+  },
+  {
+   "age": 2,
+   "sorte": "brun",
+   "gain": -3.7,
+   "marge": 0.9,
+   "n": 1169
+  },
+  {
+   "age": 2,
+   "sorte": "gris",
+   "gain": -7.3,
+   "marge": 1.4,
+   "n": 566
+  },
+  {
+   "age": 2,
+   "sorte": "bleu",
+   "gain": -5.6,
+   "marge": 1.2,
+   "n": 603
+  },
+  {
+   "age": 2,
+   "sorte": "jaune",
+   "gain": -4.4,
+   "marge": 1.2,
+   "n": 719
+  },
+  {
+   "age": 2,
+   "sorte": "rouge",
+   "gain": -1.5,
+   "marge": 1.3,
+   "n": 572
+  },
+  {
+   "age": 2,
+   "sorte": "vert",
+   "gain": -3.9,
+   "marge": 1.1,
+   "n": 857
+  },
+  {
+   "age": 2,
+   "sorte": "étage de merveille",
+   "gain": -1.9,
+   "marge": 0.9,
+   "n": 1100
+  },
+  {
+   "age": 2,
+   "sorte": "défausser",
+   "gain": -10.8,
+   "marge": 0.7,
+   "n": 1597
+  },
+  {
+   "age": 3,
+   "sorte": "bleu",
+   "gain": 1.3,
+   "marge": 1.4,
+   "n": 791
+  },
+  {
+   "age": 3,
+   "sorte": "jaune",
+   "gain": -8.5,
+   "marge": 1.5,
+   "n": 806
+  },
+  {
+   "age": 3,
+   "sorte": "rouge",
+   "gain": -7.9,
+   "marge": 1.6,
+   "n": 1028
+  },
+  {
+   "age": 3,
+   "sorte": "vert",
+   "gain": -12.8,
+   "marge": 1.6,
+   "n": 1054
+  },
+  {
+   "age": 3,
+   "sorte": "violet",
+   "gain": -4.6,
+   "marge": 1.5,
+   "n": 935
+  },
+  {
+   "age": 3,
+   "sorte": "étage de merveille",
+   "gain": -6.4,
+   "marge": 1.8,
+   "n": 678
+  },
+  {
+   "age": 3,
+   "sorte": "défausser",
+   "gain": -18.0,
+   "marge": 1.3,
+   "n": 1655
+  }
+ ],
+ "situations": [
+  {
+   "situation": "Âge 1, j'ai 0 symbole(s) différent(s) : prendre une verte",
+   "gain": -2.6,
+   "marge": 1.2,
+   "n": 469
+  },
+  {
+   "situation": "Âge 1, j'ai 1 symbole(s) différent(s) : prendre une verte",
+   "gain": 3.8,
+   "marge": 3.2,
+   "n": 58
+  },
+  {
+   "situation": "Âge 2, j'ai 0 symbole(s) différent(s) : prendre une verte",
+   "gain": -9.8,
+   "marge": 1.4,
+   "n": 462
+  },
+  {
+   "situation": "Âge 2, j'ai 1 symbole(s) différent(s) : prendre une verte",
+   "gain": 1.1,
+   "marge": 1.9,
+   "n": 233
+  },
+  {
+   "situation": "Âge 2, j'ai 2 symbole(s) différent(s) : prendre une verte",
+   "gain": 5.0,
+   "marge": 2.3,
+   "n": 119
+  },
+  {
+   "situation": "Âge 2, j'ai 3 ou plus symbole(s) différent(s) : prendre une verte",
+   "gain": 7.8,
+   "marge": 4.2,
+   "n": 43
+  },
+  {
+   "situation": "Âge 3, j'ai 0 symbole(s) différent(s) : prendre une verte",
+   "gain": -20.2,
+   "marge": 2.2,
+   "n": 499
+  },
+  {
+   "situation": "Âge 3, j'ai 1 symbole(s) différent(s) : prendre une verte",
+   "gain": -11.8,
+   "marge": 3.3,
+   "n": 239
+  },
+  {
+   "situation": "Âge 3, j'ai 2 symbole(s) différent(s) : prendre une verte",
+   "gain": -3.2,
+   "marge": 4.3,
+   "n": 114
+  },
+  {
+   "situation": "Âge 3, j'ai 3 ou plus symbole(s) différent(s) : prendre une verte",
+   "gain": -1.0,
+   "marge": 3.8,
+   "n": 202
+  },
+  {
+   "situation": "Âge 2, aucun voisin n'a plus d'une verte : prendre une verte",
+   "gain": -3.4,
+   "marge": 1.2,
+   "n": 691
+  },
+  {
+   "situation": "Âge 2, un voisin a 3 vertes ou plus : prendre une verte",
+   "gain": -8.6,
+   "marge": 3.7,
+   "n": 71
+  },
+  {
+   "situation": "Âge 3, aucun voisin n'a plus d'une verte : prendre une verte",
+   "gain": -11.6,
+   "marge": 2.1,
+   "n": 603
+  },
+  {
+   "situation": "Âge 3, un voisin a 3 vertes ou plus : prendre une verte",
+   "gain": -15.3,
+   "marge": 2.9,
+   "n": 304
+  },
+  {
+   "situation": "Âge 1, la carte rouge ne change aucune guerre : la prendre",
+   "gain": -3.4,
+   "marge": 3.0,
+   "n": 48
+  },
+  {
+   "situation": "Âge 1, la carte rouge change une guerre : la prendre",
+   "gain": -5.2,
+   "marge": 5.7,
+   "n": 25
+  },
+  {
+   "situation": "Âge 1, la carte rouge change les deux guerres : la prendre",
+   "gain": -1.0,
+   "marge": 1.1,
+   "n": 650
+  },
+  {
+   "situation": "Âge 2, la carte rouge ne change aucune guerre : la prendre",
+   "gain": -4.1,
+   "marge": 2.2,
+   "n": 181
+  },
+  {
+   "situation": "Âge 2, la carte rouge change une guerre : la prendre",
+   "gain": 0.3,
+   "marge": 1.9,
+   "n": 253
+  },
+  {
+   "situation": "Âge 2, la carte rouge change les deux guerres : la prendre",
+   "gain": -1.4,
+   "marge": 3.2,
+   "n": 138
+  },
+  {
+   "situation": "Âge 3, la carte rouge ne change aucune guerre : la prendre",
+   "gain": -8.9,
+   "marge": 2.4,
+   "n": 488
+  },
+  {
+   "situation": "Âge 3, la carte rouge change une guerre : la prendre",
+   "gain": -7.7,
+   "marge": 2.5,
+   "n": 417
+  },
+  {
+   "situation": "Âge 3, la carte rouge change les deux guerres : la prendre",
+   "gain": -4.4,
+   "marge": 4.5,
+   "n": 123
+  },
+  {
+   "situation": "Âge 1, j'ai 0 brune(s) : en prendre une",
+   "gain": 3.6,
+   "marge": 1.1,
+   "n": 579
+  },
+  {
+   "situation": "Âge 1, j'ai 1 brune(s) : en prendre une",
+   "gain": 2.5,
+   "marge": 1.2,
+   "n": 438
+  },
+  {
+   "situation": "Âge 1, j'ai 2 brune(s) : en prendre une",
+   "gain": 1.5,
+   "marge": 1.7,
+   "n": 220
+  },
+  {
+   "situation": "Âge 1, j'ai 3 ou plus brune(s) : en prendre une",
+   "gain": 1.0,
+   "marge": 3.0,
+   "n": 62
+  },
+  {
+   "situation": "Âge 2, j'ai 0 brune(s) : en prendre une",
+   "gain": -5.4,
+   "marge": 4.3,
+   "n": 54
+  },
+  {
+   "situation": "Âge 2, j'ai 1 brune(s) : en prendre une",
+   "gain": -2.5,
+   "marge": 2.5,
+   "n": 167
+  },
+  {
+   "situation": "Âge 2, j'ai 2 brune(s) : en prendre une",
+   "gain": -2.5,
+   "marge": 1.8,
+   "n": 326
+  },
+  {
+   "situation": "Âge 2, j'ai 3 ou plus brune(s) : en prendre une",
+   "gain": -4.4,
+   "marge": 1.3,
+   "n": 622
+  },
+  {
+   "situation": "Âge 1, j'ai 0 grise(s) : en prendre une",
+   "gain": -1.3,
+   "marge": 1.1,
+   "n": 529
+  },
+  {
+   "situation": "Âge 1, j'ai 1 grise(s) : en prendre une",
+   "gain": 0.1,
+   "marge": 2.5,
+   "n": 95
+  },
+  {
+   "situation": "Âge 2, j'ai 0 grise(s) : en prendre une",
+   "gain": -8.3,
+   "marge": 1.7,
+   "n": 311
+  },
+  {
+   "situation": "Âge 2, j'ai 1 grise(s) : en prendre une",
+   "gain": -6.6,
+   "marge": 2.4,
+   "n": 191
+  },
+  {
+   "situation": "Âge 2, j'ai 2 grise(s) : en prendre une",
+   "gain": -4.4,
+   "marge": 4.6,
+   "n": 64
+  },
+  {
+   "situation": "Âge 1 (début) : bâtir un étage de merveille",
+   "gain": -7.3,
+   "marge": 2.7,
+   "n": 96
+  },
+  {
+   "situation": "Âge 1 (fin) : bâtir un étage de merveille",
+   "gain": -3.0,
+   "marge": 1.3,
+   "n": 368
+  },
+  {
+   "situation": "Âge 2 (début) : bâtir un étage de merveille",
+   "gain": -3.0,
+   "marge": 1.3,
+   "n": 493
+  },
+  {
+   "situation": "Âge 2 (fin) : bâtir un étage de merveille",
+   "gain": -1.0,
+   "marge": 1.1,
+   "n": 607
+  },
+  {
+   "situation": "Âge 3 (début) : bâtir un étage de merveille",
+   "gain": -7.6,
+   "marge": 1.7,
+   "n": 385
+  },
+  {
+   "situation": "Âge 3 (fin) : bâtir un étage de merveille",
+   "gain": -4.9,
+   "marge": 3.5,
+   "n": 293
+  },
+  {
+   "situation": "Âge 1 (début) : défausser pour 3 pièces",
+   "gain": -6.5,
+   "marge": 0.9,
+   "n": 871
+  },
+  {
+   "situation": "Âge 1 (fin) : défausser pour 3 pièces",
+   "gain": -5.8,
+   "marge": 0.8,
+   "n": 841
+  },
+  {
+   "situation": "Âge 2 (début) : défausser pour 3 pièces",
+   "gain": -11.5,
+   "marge": 1.1,
+   "n": 782
+  },
+  {
+   "situation": "Âge 2 (fin) : défausser pour 3 pièces",
+   "gain": -10.2,
+   "marge": 1.0,
+   "n": 815
+  },
+  {
+   "situation": "Âge 3 (début) : défausser pour 3 pièces",
+   "gain": -17.0,
+   "marge": 1.2,
+   "n": 813
+  },
+  {
+   "situation": "Âge 3 (fin) : défausser pour 3 pièces",
+   "gain": -19.0,
+   "marge": 2.2,
+   "n": 842
+  }
+ ],
+ "styles": [
+  {
+   "voisins": "science",
+   "sorte": "brun",
+   "gain": 0.9,
+   "marge": 1.4,
+   "n": 490
+  },
+  {
+   "voisins": "science",
+   "sorte": "gris",
+   "gain": 2.6,
+   "marge": 2.1,
+   "n": 208
+  },
+  {
+   "voisins": "science",
+   "sorte": "bleu",
+   "gain": 0.8,
+   "marge": 1.4,
+   "n": 449
+  },
+  {
+   "voisins": "science",
+   "sorte": "jaune",
+   "gain": 0.5,
+   "marge": 1.4,
+   "n": 490
+  },
+  {
+   "voisins": "science",
+   "sorte": "rouge",
+   "gain": 0.3,
+   "marge": 1.3,
+   "n": 456
+  },
+  {
+   "voisins": "science",
+   "sorte": "vert",
+   "gain": -1.6,
+   "marge": 1.4,
+   "n": 494
+  },
+  {
+   "voisins": "science",
+   "sorte": "violet",
+   "gain": 1.0,
+   "marge": 1.8,
+   "n": 201
+  },
+  {
+   "voisins": "science",
+   "sorte": "étage de merveille",
+   "gain": 1.2,
+   "marge": 1.3,
+   "n": 463
+  },
+  {
+   "voisins": "militaire",
+   "sorte": "brun",
+   "gain": -0.6,
+   "marge": 1.5,
+   "n": 506
+  },
+  {
+   "voisins": "militaire",
+   "sorte": "gris",
+   "gain": 0.5,
+   "marge": 2.0,
+   "n": 224
+  },
+  {
+   "voisins": "militaire",
+   "sorte": "bleu",
+   "gain": 2.0,
+   "marge": 1.5,
+   "n": 446
+  },
+  {
+   "voisins": "militaire",
+   "sorte": "jaune",
+   "gain": 0.2,
+   "marge": 1.5,
+   "n": 462
+  },
+  {
+   "voisins": "militaire",
+   "sorte": "rouge",
+   "gain": -2.1,
+   "marge": 1.8,
+   "n": 480
+  },
+  {
+   "voisins": "militaire",
+   "sorte": "vert",
+   "gain": 2.0,
+   "marge": 1.5,
+   "n": 508
+  },
+  {
+   "voisins": "militaire",
+   "sorte": "violet",
+   "gain": 0.5,
+   "marge": 2.7,
+   "n": 183
+  },
+  {
+   "voisins": "militaire",
+   "sorte": "étage de merveille",
+   "gain": -0.3,
+   "marge": 1.4,
+   "n": 463
+  },
+  {
+   "voisins": "civil",
+   "sorte": "brun",
+   "gain": -1.1,
+   "marge": 1.4,
+   "n": 487
+  },
+  {
+   "voisins": "civil",
+   "sorte": "gris",
+   "gain": 2.3,
+   "marge": 2.1,
+   "n": 240
+  },
+  {
+   "voisins": "civil",
+   "sorte": "bleu",
+   "gain": 0.6,
+   "marge": 1.4,
+   "n": 437
+  },
+  {
+   "voisins": "civil",
+   "sorte": "jaune",
+   "gain": 0.7,
+   "marge": 1.4,
+   "n": 475
+  },
+  {
+   "voisins": "civil",
+   "sorte": "rouge",
+   "gain": -2.7,
+   "marge": 1.5,
+   "n": 459
+  },
+  {
+   "voisins": "civil",
+   "sorte": "vert",
+   "gain": 2.1,
+   "marge": 1.4,
+   "n": 514
+  },
+  {
+   "voisins": "civil",
+   "sorte": "violet",
+   "gain": 0.1,
+   "marge": 2.1,
+   "n": 177
+  },
+  {
+   "voisins": "civil",
+   "sorte": "étage de merveille",
+   "gain": 1.6,
+   "marge": 1.4,
+   "n": 457
+  },
+  {
+   "voisins": "merveille",
+   "sorte": "brun",
+   "gain": -0.6,
+   "marge": 1.3,
+   "n": 488
+  },
+  {
+   "voisins": "merveille",
+   "sorte": "gris",
+   "gain": 2.0,
+   "marge": 2.0,
+   "n": 262
+  },
+  {
+   "voisins": "merveille",
+   "sorte": "bleu",
+   "gain": 0.2,
+   "marge": 1.2,
+   "n": 452
+  },
+  {
+   "voisins": "merveille",
+   "sorte": "jaune",
+   "gain": -0.1,
+   "marge": 1.1,
+   "n": 495
+  },
+  {
+   "voisins": "merveille",
+   "sorte": "rouge",
+   "gain": -0.9,
+   "marge": 1.2,
+   "n": 448
+  },
+  {
+   "voisins": "merveille",
+   "sorte": "vert",
+   "gain": 0.3,
+   "marge": 1.1,
+   "n": 449
+  },
+  {
+   "voisins": "merveille",
+   "sorte": "violet",
+   "gain": 1.2,
+   "marge": 1.3,
+   "n": 182
+  },
+  {
+   "voisins": "merveille",
+   "sorte": "étage de merveille",
+   "gain": -0.7,
+   "marge": 1.1,
+   "n": 449
+  },
+  {
+   "voisins": "commerce",
+   "sorte": "brun",
+   "gain": -2.1,
+   "marge": 1.4,
+   "n": 497
+  },
+  {
+   "voisins": "commerce",
+   "sorte": "gris",
+   "gain": 3.4,
+   "marge": 1.7,
+   "n": 262
+  },
+  {
+   "voisins": "commerce",
+   "sorte": "bleu",
+   "gain": 1.2,
+   "marge": 1.3,
+   "n": 434
+  },
+  {
+   "voisins": "commerce",
+   "sorte": "jaune",
+   "gain": 1.2,
+   "marge": 1.4,
+   "n": 478
+  },
+  {
+   "voisins": "commerce",
+   "sorte": "rouge",
+   "gain": -1.1,
+   "marge": 1.3,
+   "n": 480
+  },
+  {
+   "voisins": "commerce",
+   "sorte": "vert",
+   "gain": -0.2,
+   "marge": 1.3,
+   "n": 476
+  },
+  {
+   "voisins": "commerce",
+   "sorte": "violet",
+   "gain": 0.6,
+   "marge": 1.7,
+   "n": 192
+  },
+  {
+   "voisins": "commerce",
+   "sorte": "étage de merveille",
+   "gain": -0.4,
+   "marge": 1.4,
+   "n": 410
+  }
+ ],
+ "cartes": [
+  {
+   "carte": "Fosse argileuse",
+   "couleur": "brun",
+   "age": 1,
+   "gain": 5.4,
+   "marge": 1.8,
+   "n": 223
+  },
+  {
+   "carte": "Exploitation forestière",
+   "couleur": "brun",
+   "age": 1,
+   "gain": 4.5,
+   "marge": 1.7,
+   "n": 200
+  },
+  {
+   "carte": "Excavation",
+   "couleur": "brun",
+   "age": 1,
+   "gain": 4.3,
+   "marge": 1.7,
+   "n": 200
+  },
+  {
+   "carte": "Chantier",
+   "couleur": "brun",
+   "age": 1,
+   "gain": 0.5,
+   "marge": 1.2,
+   "n": 469
+  },
+  {
+   "carte": "Presse I",
+   "couleur": "gris",
+   "age": 1,
+   "gain": 0.4,
+   "marge": 1.7,
+   "n": 225
+  },
+  {
+   "carte": "Autel",
+   "couleur": "bleu",
+   "age": 1,
+   "gain": -0.7,
+   "marge": 1.4,
+   "n": 267
+  },
+  {
+   "carte": "Officine",
+   "couleur": "vert",
+   "age": 1,
+   "gain": -0.8,
+   "marge": 2.1,
+   "n": 146
+  },
+  {
+   "carte": "Filon",
+   "couleur": "brun",
+   "age": 1,
+   "gain": -1.3,
+   "marge": 1.1,
+   "n": 508
+  },
+  {
+   "carte": "Caserne",
+   "couleur": "rouge",
+   "age": 1,
+   "gain": -1.4,
+   "marge": 1.7,
+   "n": 228
+  },
+  {
+   "carte": "Tour de garde",
+   "couleur": "rouge",
+   "age": 1,
+   "gain": -1.6,
+   "marge": 1.3,
+   "n": 429
+  },
+  {
+   "carte": "Bassin argileux",
+   "couleur": "brun",
+   "age": 1,
+   "gain": -1.7,
+   "marge": 1.3,
+   "n": 301
+  },
+  {
+   "carte": "Cavité",
+   "couleur": "brun",
+   "age": 1,
+   "gain": -1.8,
+   "marge": 1.5,
+   "n": 294
+  },
+  {
+   "carte": "Palissade",
+   "couleur": "rouge",
+   "age": 1,
+   "gain": -1.8,
+   "marge": 1.9,
+   "n": 190
+  },
+  {
+   "carte": "Atelier",
+   "couleur": "vert",
+   "age": 1,
+   "gain": -1.8,
+   "marge": 2.1,
+   "n": 141
+  },
+  {
+   "carte": "Verrerie I",
+   "couleur": "gris",
+   "age": 1,
+   "gain": -2.0,
+   "marge": 1.6,
+   "n": 241
+  },
+  {
+   "carte": "Métier à tisser I",
+   "couleur": "gris",
+   "age": 1,
+   "gain": -2.1,
+   "marge": 1.6,
+   "n": 259
+  },
+  {
+   "carte": "Puits",
+   "couleur": "bleu",
+   "age": 1,
+   "gain": -2.4,
+   "marge": 1.5,
+   "n": 280
+  },
+  {
+   "carte": "Taverne",
+   "couleur": "jaune",
+   "age": 1,
+   "gain": -2.8,
+   "marge": 1.5,
+   "n": 241
+  },
+  {
+   "carte": "Scriptorium",
+   "couleur": "vert",
+   "age": 1,
+   "gain": -3.1,
+   "marge": 1.7,
+   "n": 293
+  },
+  {
+   "carte": "Bains",
+   "couleur": "bleu",
+   "age": 1,
+   "gain": -3.2,
+   "marge": 1.7,
+   "n": 222
+  },
+  {
+   "carte": "Théâtre",
+   "couleur": "bleu",
+   "age": 1,
+   "gain": -3.3,
+   "marge": 1.6,
+   "n": 265
+  },
+  {
+   "carte": "Marché",
+   "couleur": "jaune",
+   "age": 1,
+   "gain": -6.5,
+   "marge": 1.6,
+   "n": 296
+  },
+  {
+   "carte": "Comptoir est",
+   "couleur": "jaune",
+   "age": 1,
+   "gain": -6.6,
+   "marge": 1.6,
+   "n": 274
+  },
+  {
+   "carte": "Comptoir ouest",
+   "couleur": "jaune",
+   "age": 1,
+   "gain": -6.7,
+   "marge": 1.4,
+   "n": 301
+  },
+  {
+   "carte": "Caravansérail",
+   "couleur": "jaune",
+   "age": 2,
+   "gain": 0.9,
+   "marge": 2.5,
+   "n": 145
+  },
+  {
+   "carte": "Écuries",
+   "couleur": "rouge",
+   "age": 2,
+   "gain": 0.9,
+   "marge": 2.4,
+   "n": 172
+  },
+  {
+   "carte": "Champs de tir",
+   "couleur": "rouge",
+   "age": 2,
+   "gain": -2.2,
+   "marge": 2.0,
+   "n": 181
+  },
+  {
+   "carte": "Muraille",
+   "couleur": "rouge",
+   "age": 2,
+   "gain": -2.7,
+   "marge": 2.5,
+   "n": 144
+  },
+  {
+   "carte": "Aqueduc",
+   "couleur": "bleu",
+   "age": 2,
+   "gain": -3.0,
+   "marge": 2.3,
+   "n": 149
+  },
+  {
+   "carte": "Bibliothèque",
+   "couleur": "vert",
+   "age": 2,
+   "gain": -3.6,
+   "marge": 2.2,
+   "n": 205
+  },
+  {
+   "carte": "École",
+   "couleur": "vert",
+   "age": 2,
+   "gain": -3.8,
+   "marge": 2.2,
+   "n": 230
+  },
+  {
+   "carte": "Briqueterie",
+   "couleur": "brun",
+   "age": 2,
+   "gain": -4.3,
+   "marge": 1.6,
+   "n": 391
+  },
+  {
+   "carte": "Place d'armes",
+   "couleur": "rouge",
+   "age": 2,
+   "gain": -4.4,
+   "marge": 2.5,
+   "n": 164
+  },
+  {
+   "carte": "Laboratoire",
+   "couleur": "vert",
+   "age": 2,
+   "gain": -4.5,
+   "marge": 2.1,
+   "n": 235
+  },
+  {
+   "carte": "Carrière",
+   "couleur": "brun",
+   "age": 2,
+   "gain": -5.0,
+   "marge": 1.5,
+   "n": 452
+  },
+  {
+   "carte": "Forum",
+   "couleur": "jaune",
+   "age": 2,
+   "gain": -5.2,
+   "marge": 2.5,
+   "n": 216
+  },
+  {
+   "carte": "Fonderie",
+   "couleur": "brun",
+   "age": 2,
+   "gain": -5.8,
+   "marge": 1.5,
+   "n": 456
+  },
+  {
+   "carte": "Statue",
+   "couleur": "bleu",
+   "age": 2,
+   "gain": -5.8,
+   "marge": 2.2,
+   "n": 169
+  },
+  {
+   "carte": "Scierie",
+   "couleur": "brun",
+   "age": 2,
+   "gain": -6.1,
+   "marge": 1.4,
+   "n": 443
+  },
+  {
+   "carte": "Vignoble",
+   "couleur": "jaune",
+   "age": 2,
+   "gain": -6.1,
+   "marge": 1.7,
+   "n": 251
+  },
+  {
+   "carte": "Dispensaire",
+   "couleur": "vert",
+   "age": 2,
+   "gain": -6.3,
+   "marge": 1.4,
+   "n": 417
+  },
+  {
+   "carte": "Temple",
+   "couleur": "bleu",
+   "age": 2,
+   "gain": -6.9,
+   "marge": 1.9,
+   "n": 211
+  },
+  {
+   "carte": "Tribunal",
+   "couleur": "bleu",
+   "age": 2,
+   "gain": -6.9,
+   "marge": 2.1,
+   "n": 205
+  },
+  {
+   "carte": "Verrerie II",
+   "couleur": "gris",
+   "age": 2,
+   "gain": -7.6,
+   "marge": 1.8,
+   "n": 214
+  },
+  {
+   "carte": "Presse II",
+   "couleur": "gris",
+   "age": 2,
+   "gain": -7.6,
+   "marge": 2.4,
+   "n": 208
+  },
+  {
+   "carte": "Métier à tisser II",
+   "couleur": "gris",
+   "age": 2,
+   "gain": -7.7,
+   "marge": 2.3,
+   "n": 222
+  },
+  {
+   "carte": "Bazar",
+   "couleur": "jaune",
+   "age": 2,
+   "gain": -8.4,
+   "marge": 1.6,
+   "n": 288
+  },
+  {
+   "carte": "Palace",
+   "couleur": "bleu",
+   "age": 3,
+   "gain": 1.7,
+   "marge": 2.9,
+   "n": 141
+  },
+  {
+   "carte": "Sénat",
+   "couleur": "bleu",
+   "age": 3,
+   "gain": 0.7,
+   "marge": 2.4,
+   "n": 180
+  },
+  {
+   "carte": "Panthéon",
+   "couleur": "bleu",
+   "age": 3,
+   "gain": 0.6,
+   "marge": 3.3,
+   "n": 139
+  },
+  {
+   "carte": "Guilde des commerçants",
+   "couleur": "violet",
+   "age": 3,
+   "gain": -1.2,
+   "marge": 4.6,
+   "n": 117
+  },
+  {
+   "carte": "Guilde des bâtisseurs",
+   "couleur": "violet",
+   "age": 3,
+   "gain": -2.2,
+   "marge": 4.3,
+   "n": 103
+  },
+  {
+   "carte": "Hôtel de ville",
+   "couleur": "bleu",
+   "age": 3,
+   "gain": -3.0,
+   "marge": 2.4,
+   "n": 205
+  },
+  {
+   "carte": "Guilde des travailleurs",
+   "couleur": "violet",
+   "age": 3,
+   "gain": -3.0,
+   "marge": 2.5,
+   "n": 109
+  },
+  {
+   "carte": "Arène",
+   "couleur": "jaune",
+   "age": 3,
+   "gain": -3.1,
+   "marge": 2.5,
+   "n": 151
+  },
+  {
+   "carte": "Jardins",
+   "couleur": "bleu",
+   "age": 3,
+   "gain": -3.9,
+   "marge": 1.8,
+   "n": 421
+  },
+  {
+   "carte": "Guilde des armateurs",
+   "couleur": "violet",
+   "age": 3,
+   "gain": -4.6,
+   "marge": 3.4,
+   "n": 124
+  },
+  {
+   "carte": "Guilde des décorateurs",
+   "couleur": "violet",
+   "age": 3,
+   "gain": -4.7,
+   "marge": 3.7,
+   "n": 148
+  },
+  {
+   "carte": "Guilde des espions",
+   "couleur": "violet",
+   "age": 3,
+   "gain": -7.6,
+   "marge": 2.8,
+   "n": 161
+  },
+  {
+   "carte": "Cirque",
+   "couleur": "rouge",
+   "age": 3,
+   "gain": -8.2,
+   "marge": 3.1,
+   "n": 268
+  },
+  {
+   "carte": "Port",
+   "couleur": "jaune",
+   "age": 3,
+   "gain": -9.1,
+   "marge": 1.9,
+   "n": 471
+  },
+  {
+   "carte": "Atelier de siège",
+   "couleur": "rouge",
+   "age": 3,
+   "gain": -9.1,
+   "marge": 2.7,
+   "n": 298
+  },
+  {
+   "carte": "Phare",
+   "couleur": "jaune",
+   "age": 3,
+   "gain": -9.2,
+   "marge": 2.5,
+   "n": 153
+  },
+  {
+   "carte": "Guilde des scientifiques",
+   "couleur": "violet",
+   "age": 3,
+   "gain": -9.3,
+   "marge": 3.7,
+   "n": 138
+  },
+  {
+   "carte": "Fortifications",
+   "couleur": "rouge",
+   "age": 3,
+   "gain": -10.8,
+   "marge": 3.0,
+   "n": 234
+  },
+  {
+   "carte": "Arsenal",
+   "couleur": "rouge",
+   "age": 3,
+   "gain": -10.8,
+   "marge": 3.0,
+   "n": 285
+  },
+  {
+   "carte": "Castrum",
+   "couleur": "rouge",
+   "age": 3,
+   "gain": -10.8,
+   "marge": 2.7,
+   "n": 285
+  },
+  {
+   "carte": "Guilde des artisans",
+   "couleur": "violet",
+   "age": 3,
+   "gain": -11.0,
+   "marge": 3.1,
+   "n": 187
+  },
+  {
+   "carte": "Guilde des magistrats",
+   "couleur": "violet",
+   "age": 3,
+   "gain": -11.7,
+   "marge": 4.2,
+   "n": 147
+  },
+  {
+   "carte": "Loge",
+   "couleur": "vert",
+   "age": 3,
+   "gain": -12.1,
+   "marge": 2.5,
+   "n": 251
+  },
+  {
+   "carte": "Observatoire",
+   "couleur": "vert",
+   "age": 3,
+   "gain": -12.4,
+   "marge": 3.2,
+   "n": 231
+  },
+  {
+   "carte": "Étude",
+   "couleur": "vert",
+   "age": 3,
+   "gain": -13.4,
+   "marge": 3.1,
+   "n": 257
+  },
+  {
+   "carte": "Académie",
+   "couleur": "vert",
+   "age": 3,
+   "gain": -14.9,
+   "marge": 3.0,
+   "n": 257
+  },
+  {
+   "carte": "Université",
+   "couleur": "vert",
+   "age": 3,
+   "gain": -15.4,
+   "marge": 2.2,
+   "n": 527
+  },
+  {
+   "carte": "Chambre de commerce",
+   "couleur": "jaune",
+   "age": 3,
+   "gain": -15.5,
+   "marge": 2.9,
+   "n": 274
+  },
+  {
+   "carte": "Guilde des philosophes",
+   "couleur": "violet",
+   "age": 3,
+   "gain": -17.6,
+   "marge": 4.5,
+   "n": 116
+  }
+ ],
+ "merveilles": [
+  {
+   "nom": "Rhodes nuit",
+   "victoires": 32.1,
+   "points": 55.5,
+   "guerre": 10.1,
+   "trésor": 5.5,
+   "merveille": 5.9,
+   "civil": 17.8,
+   "science": 2.4,
+   "commerce": 4.4,
+   "guildes": 9.5
+  },
+  {
+   "nom": "Éphèse nuit",
+   "victoires": 30.2,
+   "points": 55.5,
+   "guerre": 3.7,
+   "trésor": 5.1,
+   "merveille": 9.2,
+   "civil": 11.7,
+   "science": 15.3,
+   "commerce": 2.8,
+   "guildes": 7.7
+  },
+  {
+   "nom": "Halicarnasse nuit",
+   "victoires": 28.7,
+   "points": 54.6,
+   "guerre": 3.4,
+   "trésor": 3.9,
+   "merveille": 1.5,
+   "civil": 16.3,
+   "science": 21.2,
+   "commerce": 2.5,
+   "guildes": 5.7
+  },
+  {
+   "nom": "Babylone nuit",
+   "victoires": 27.6,
+   "points": 54.7,
+   "guerre": 2.2,
+   "trésor": 3.8,
+   "merveille": 0.0,
+   "civil": 10.8,
+   "science": 26.3,
+   "commerce": 4.0,
+   "guildes": 7.5
+  },
+  {
+   "nom": "Gizeh nuit",
+   "victoires": 27.5,
+   "points": 54.7,
+   "guerre": 6.9,
+   "trésor": 4.3,
+   "merveille": 17.4,
+   "civil": 12.1,
+   "science": 1.4,
+   "commerce": 5.3,
+   "guildes": 7.4
+  },
+  {
+   "nom": "Éphèse jour",
+   "victoires": 25.9,
+   "points": 54.1,
+   "guerre": 4.0,
+   "trésor": 5.1,
+   "merveille": 8.2,
+   "civil": 12.5,
+   "science": 14.3,
+   "commerce": 2.7,
+   "guildes": 7.3
+  },
+  {
+   "nom": "Gizeh jour",
+   "victoires": 24.9,
+   "points": 54.0,
+   "guerre": 7.3,
+   "trésor": 4.5,
+   "merveille": 12.9,
+   "civil": 14.1,
+   "science": 1.9,
+   "commerce": 5.0,
+   "guildes": 8.3
+  },
+  {
+   "nom": "Babylone jour",
+   "victoires": 24.2,
+   "points": 53.6,
+   "guerre": 1.6,
+   "trésor": 2.7,
+   "merveille": 5.8,
+   "civil": 9.2,
+   "science": 26.5,
+   "commerce": 3.2,
+   "guildes": 4.6
+  },
+  {
+   "nom": "Alexandrie nuit",
+   "victoires": 23.2,
+   "points": 53.1,
+   "guerre": 6.5,
+   "trésor": 4.4,
+   "merveille": 5.5,
+   "civil": 15.1,
+   "science": 8.9,
+   "commerce": 3.3,
+   "guildes": 9.4
+  },
+  {
+   "nom": "Rhodes jour",
+   "victoires": 22.5,
+   "points": 53.0,
+   "guerre": 9.3,
+   "trésor": 4.8,
+   "merveille": 6.9,
+   "civil": 15.0,
+   "science": 4.1,
+   "commerce": 4.9,
+   "guildes": 8.1
+  },
+  {
+   "nom": "Alexandrie jour",
+   "victoires": 22.2,
+   "points": 53.6,
+   "guerre": 5.0,
+   "trésor": 4.4,
+   "merveille": 8.7,
+   "civil": 14.3,
+   "science": 9.1,
+   "commerce": 3.4,
+   "guildes": 8.8
+  },
+  {
+   "nom": "Halicarnasse jour",
+   "victoires": 21.2,
+   "points": 53.3,
+   "guerre": 4.4,
+   "trésor": 4.3,
+   "merveille": 6.4,
+   "civil": 14.5,
+   "science": 13.0,
+   "commerce": 3.8,
+   "guildes": 6.7
+  },
+  {
+   "nom": "Olympie jour",
+   "victoires": 20.2,
+   "points": 52.7,
+   "guerre": 7.1,
+   "trésor": 4.8,
+   "merveille": 8.8,
+   "civil": 12.2,
+   "science": 5.4,
+   "commerce": 4.0,
+   "guildes": 10.3
+  },
+  {
+   "nom": "Olympie nuit",
+   "victoires": 19.6,
+   "points": 52.7,
+   "guerre": 6.4,
+   "trésor": 4.2,
+   "merveille": 7.2,
+   "civil": 14.3,
+   "science": 8.9,
+   "commerce": 3.7,
+   "guildes": 8.0
+  }
+ ],
+ "points": [
+  {
+   "source": "guerre",
+   "gagnant": 7.1,
+   "perdant": 5.0
+  },
+  {
+   "source": "trésor",
+   "gagnant": 4.3,
+   "perdant": 4.4
+  },
+  {
+   "source": "merveille",
+   "gagnant": 7.6,
+   "perdant": 7.4
+  },
+  {
+   "source": "civil",
+   "gagnant": 13.3,
+   "perdant": 13.7
+  },
+  {
+   "source": "science",
+   "gagnant": 14.4,
+   "perdant": 10.3
+  },
+  {
+   "source": "commerce",
+   "gagnant": 3.8,
+   "perdant": 3.8
+  },
+  {
+   "source": "guildes",
+   "gagnant": 8.7,
+   "perdant": 7.5
+  }
+ ]
+}

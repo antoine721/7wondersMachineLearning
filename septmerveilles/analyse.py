@@ -219,7 +219,7 @@ def analyser(net, joueurs=4, positions=5000, essais=24, dossier="resultats"):
     for w in range(NM):
         ici = merv == w
         merveilles.append({
-            "merveille": NOMS_MERVEILLES[w], "victoires": round(100 * float(parts[ici].mean()), 1),
+            "nom": NOMS_MERVEILLES[w], "victoires": round(100 * float(parts[ici].mean()), 1),
             "points": round(float(total[ici].mean()), 1),
             **{n: round(float(detail[ici][:, i].mean()), 1) for i, n in enumerate(noms)}})
     merveilles.sort(key=lambda x: -x["victoires"])
@@ -271,7 +271,7 @@ def en_markdown(r):
     s += [f"{100 / N:.0f} % = merveille neutre. Les autres colonnes disent d'où l'IA tire ses "
           "points avec cette merveille.", ""]
     cles = list(r["merveilles"][0])
-    tableau("Merveilles", ["Merveille", "Victoires (%)", *cles[2:]],
+    tableau("Merveilles", ["Nom", "Victoires (%)", *cles[2:]],
             [tuple(x.values()) for x in r["merveilles"]])
     s += ["Simple constat (corrélation) : ne dit pas ce qui CAUSE la victoire.", ""]
     tableau("D'où viennent les points", ["Source", "Gagnant", "Perdants"],

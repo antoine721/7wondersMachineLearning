@@ -95,7 +95,33 @@ Les autres commandes : `evaluer` (niveau de l'IA), `analyser` (quelles cartes fo
 
 ## Résultats
 
-<!--RESULTATS-->
+IA entraînée 90 minutes sur 4 cœurs, 2,4 millions de parties à 4 joueurs. Parties gagnées par le
+réseau seul, sans les simulations du conseiller (25 % = même niveau que les trois autres) :
+
+| Contre trois... | Victoires |
+|---|---|
+| joueurs au hasard | 100 % |
+| bots « experts » (règles écrites à la main) | 93,5 % ± 0,3 |
+| copies d'elle-même de niveau débutant, aux styles variés | 98 % ± 0,3 |
+| copies d'elle-même de niveau moyen, aux styles variés | 80 % ± 3 |
+| copies d'elle-même de niveau fort, aux styles variés | 48 % ± 5 |
+
+Le style forcé handicape ces copies : contre elle-même sans style, elle fait 25 % par définition.
+
+Ce que l'analyse montre :
+
+- Âge I : prends d'abord les brunes à deux ressources au choix (Fosse argileuse, Exploitation forestière, Excavation). Ce sont les meilleures cartes de l'âge : +4 à +5 points de % de victoire.
+- Âge I : évite Marché et les deux Comptoirs. En moyenne ils ne valent pas mieux que défausser la carte pour 3 pièces.
+- Science : engage-toi tôt ou pas du tout. À l'âge II, une verte rapporte environ +5 si tu as déjà 2 symboles différents, et coûte environ −10 si tu n'en as aucun. À l'âge III sans aucun symbole : −20.
+- Âge II : arrête d'empiler les ressources. Les grises y sont la pire couleur, et une brune de plus aide rarement.
+- Guerre à l'âge II : prends la rouge quand elle change le résultat contre un voisin. Si elle ne change rien, il y a en général mieux (−4).
+- Merveille : le meilleur moment pour bâtir un étage est l'âge II, surtout la fin. Au début de l'âge I et à l'âge III, une carte est souvent plus rentable.
+- Âge III : les grosses bleues d'abord (Palace, Sénat, Panthéon). C'est la meilleure couleur de l'âge.
+- Guildes : Commerçants, Bâtisseurs et Travailleurs sont en moyenne les plus sûres. Philosophes, Magistrats et Artisans sont les plus faibles : compte bien les cartes de tes voisins avant.
+- Défausser coûte cher : environ −6 à l'âge I, −11 à l'âge II, −18 à l'âge III. Garde de quoi construire à l'âge III.
+- Voisins militaires : laisse-leur un peu plus la guerre (rouge −2) et mise sur les bleues et les vertes (+2 chacune).
+- Voisins scientifiques : les vertes valent un peu moins pour toi (−1,6).
+- Voisins qui misent sur le commerce : les grises deviennent plus intéressantes (+3,4).
 
 Le détail par carte et par situation est dans [`resultats/analyse_4_joueurs.md`](resultats/analyse_4_joueurs.md).
 
