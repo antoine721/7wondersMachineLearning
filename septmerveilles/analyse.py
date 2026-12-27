@@ -6,9 +6,13 @@ P(victoire) avec le meilleur AUTRE choix. L'adversaire de comparaison est désig
 réseau avant les simulations : prendre le maximum après coup fausserait la mesure.
 """
 import json
+import os
+from concurrent.futures import ProcessPoolExecutor
+from multiprocessing import get_context
 from pathlib import Path
 
 import numpy as np
+from numba import set_num_threads
 
 from . import moteur as m
 from .conseil import noter
@@ -41,10 +45,21 @@ def _construit(a):
     return a % 4 in (m.CONSTRUIRE, m.GRATUIT)
 
 
-def mesurer(net, positions, essais, graine=5 * 10**8):
-    """Une ligne par (position, choix) : carte ou couleur, contexte, gain."""
+def mesurer(net, positions, essais):
+    """Une ligne par (position, choix) : carte ou couleur, contexte, gain.
+
+    Un processus par cœur ; le résultat ne dépend pas de leur nombre."""
+    n = os.cpu_count() or 1
+    with ProcessPoolExecutor(n, get_context("spawn")) as ex:
+        lots = list(ex.map(_mesurer_lot, [net] * n, [range(k, positions, n) for k in range(n)],
+                           [essais] * n))
+    return [x for l in lots for x in l[0]], [x for l in lots for x in l[1]]
+
+
+def _mesurer_lot(net, numeros, essais, graine=5 * 10**8):
+    set_num_threads(1)
     cartes, couleurs = [], []
-    for i in range(positions):
+    for i in numeros:
         etat = position_au_hasard(net, graine + i)
         loc, J, G, K = etat
         p = 0
