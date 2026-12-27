@@ -106,7 +106,7 @@ def main():
     x.add_argument("--contre", choices=["hasard", "glouton", "expert", "ia"], default="ia")
     x.add_argument("--merveille", help='ma merveille et sa face, ex. "Gizeh nuit"')
     x.add_argument("--graine", type=int, default=1, help="autre nombre = autre partie")
-    x.add_argument("--essais", type=int, default=0,
+    x.add_argument("--essais", type=int, default=400,
                    help="fins de partie jouées par coup (0 = avis direct du réseau)")
     s.add_parser("evaluer", help="taux de victoire contre les bots de référence")
     x = s.add_parser("analyser", help="quelles cartes font gagner, et quand")

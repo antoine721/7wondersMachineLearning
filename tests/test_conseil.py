@@ -78,3 +78,45 @@ def test_json_equivalent_a_la_vraie_partie():
                     "defaites": int(J[p, m.DEFAITES]), "cartes": noms(loc == 3 + p)}
         J2 = lire_situation(json.loads(json.dumps(d)))[1]
         assert np.array_equal(J, J2)
+
+
+def test_defausse_des_ages_passes():
+    """Cartes sorties = défausse + étages bâtis, même si le JSON ne peut pas dire lesquelles."""
+    from septmerveilles.donnees import AGE_DE
+    d = copy.deepcopy(BASE)
+    loc, J, G, K = lire_situation(d)
+    vus = set()
+    for g in range(30):
+        m.graine(g)
+        L, _ = m.tirer_monde(loc, J, G, K, 0)
+        sorties = (L == m.DEFAUSSE) | (L == m.SOUS_MERVEILLE)
+        assert (L == m.SOUS_MERVEILLE).sum() == J[:, m.ETAGES].sum() == 1
+        # âge I : 21 cartes ; toutes celles qui ne sont pas construites sont sorties
+        assert (sorties & (AGE_DE == 0)).sum() == 21 - ((loc >= 3) & (loc <= 5) & (AGE_DE == 0)).sum()
+        vus |= set(np.flatnonzero(L == m.SOUS_MERVEILLE).tolist())
+    assert len(vus) > 3  # tirée au sort, pas figée
+
+
+def test_cartes_enterrees_connues():
+    d = copy.deepcopy(BASE)
+    d["sous_ma_merveille"], d["defausse"] = ["Marché"], ["Tour de garde"]
+    d["voisin_droite"]["cartes"].remove("Marché")
+    loc, J, G, K = lire_situation(d)
+    for g in range(10):
+        m.graine(g)
+        L, _ = m.tirer_monde(loc, J, G, K, 0)
+        assert np.flatnonzero(L == m.SOUS_MERVEILLE).tolist() == [NOMS.index("Marché")]
+        assert L[NOMS.index("Tour de garde")] == m.DEFAUSSE
+
+
+def test_ne_triche_pas_sur_la_vieille_defausse():
+    """Défausse et cartes enterrées des âges passés sont face cachée : les échanger ne change rien."""
+    loc, J, G, K = lire_situation(BASE)
+    a, b = NOMS.index("Tour de garde"), NOMS.index("Officine")
+    mondes = []
+    for x, y in ((m.DEFAUSSE, m.SOUS_MERVEILLE), (m.SOUS_MERVEILLE, m.DEFAUSSE)):
+        l2 = loc.copy()
+        l2[a], l2[b] = x, y
+        m.graine(5)
+        mondes.append(m.tirer_monde(l2, J, G, K, 0)[0])
+    assert np.array_equal(*mondes)

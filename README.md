@@ -61,7 +61,8 @@ Les autres commandes : `evaluer` (niveau de l'IA), `analyser` (quelles cartes fo
 - `tour` va de 1 à 6 ; la main a donc 7 cartes au tour 1 et 2 au tour 6.
 - `points_guerre` : total des jetons de victoire (+1, +3, +5). `defaites` : nombre de jetons -1.
 - Facultatif : `vues_chez_gauche` et `vues_chez_droite`, les cartes que tu sais être dans leurs
-  mains ; `defausse`, les cartes que tu sais défaussées.
+  mains ; `defausse`, les cartes que tu sais
+  défaussées ; `sous_ma_merveille`, celles qui t'ont servi à bâtir tes étages.
 - Les cartes grises portent leur âge : `Presse I`, `Presse II`. Accents et majuscules sont
   facultatifs. Tous les noms sont dans `septmerveilles/donnees.py`.
 

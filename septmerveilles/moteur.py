@@ -512,6 +512,21 @@ def tirer_monde(loc, J, G, K, p):
     while k < n:
         L[pool[ordre[k]]] = DEFAUSSE
         k += 1
+    # Défausse et cartes enterrées sont face cachée : on sait combien (un étage = une carte),
+    # pas lesquelles. Celles que p connaît (K = -2) restent en place.
+    enterrees = J[0, ETAGES] + J[1, ETAGES] + J[2, ETAGES]
+    sorties = np.empty(NC, np.int64)
+    m = 0
+    for c in range(NC):
+        if L[c] == DEFAUSSE or L[c] == SOUS_MERVEILLE:
+            if K[p, c] == -2:
+                enterrees -= L[c] == SOUS_MERVEILLE
+            else:
+                sorties[m] = c
+                m += 1
+    ordre = np.random.permutation(m)
+    for i in range(m):
+        L[sorties[ordre[i]]] = SOUS_MERVEILLE if i < enterrees else DEFAUSSE
     # Ce que les adversaires savent : au moins leur propre main
     K2 = K.copy()
     for q in range(3):

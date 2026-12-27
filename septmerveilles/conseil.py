@@ -12,7 +12,8 @@ LIMITES = {"pieces": (0, 200), "etages": (0, 4), "points_guerre": (0, 18), "defa
 def lire_situation(d):
     """Construit l'état du jeu vu par « moi » (joueur 0). Lève ValueError si incohérent."""
     inconnues = set(d) - {"age", "tour", "moi", "voisin_gauche", "voisin_droite", "main",
-                          "vues_chez_gauche", "vues_chez_droite", "defausse"}
+                          "vues_chez_gauche", "vues_chez_droite", "defausse",
+                          "sous_ma_merveille"}
     if inconnues:
         raise ValueError(f"Champs inconnus : {sorted(inconnues)}")
     for champ in ("age", "tour", "moi", "voisin_gauche", "voisin_droite", "main"):
@@ -69,6 +70,11 @@ def lire_situation(d):
         raise ValueError("Les trois cités doivent être différentes")
     for nom in d.get("defausse", []):
         K[0, placer(nom, m.DEFAUSSE)] = -2
+    enterrees = d.get("sous_ma_merveille", [])
+    if len(enterrees) > J[0, m.ETAGES]:
+        raise ValueError("sous_ma_merveille : plus de cartes que d'étages bâtis")
+    for nom in enterrees:
+        K[0, placer(nom, m.SOUS_MERVEILLE)] = -2
     for c in range(NC):
         if 3 <= loc[c] <= 5:
             K[:, c] = -2
