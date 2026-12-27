@@ -16,8 +16,8 @@ from numba import set_num_threads
 
 from . import moteur as m
 from .conseil import noter
-from .donnees import BRUN, COULEUR, COULEURS, GRIS, NC, NOMS, NOMS_MERVEILLES, ROUGE, VERT
-from .partie import IA, choisir, recuperer, simuler_coups, tournoi
+from .donnees import BRUN, COULEUR, COULEURS, GRIS, NC, NM, NOMS, NOMS_MERVEILLES, ROUGE, VERT
+from .partie import IA, choisir, simuler_coups, tour_complet, tournoi
 from .reseau import MAX_ACTIFS
 
 
@@ -34,9 +34,7 @@ def position_au_hasard(net, graine):
         for p in range(3):
             i, _n = choisir(loc, J, G, K, p, IA, net, 0.15, act, pg, pd, notes, idx, val)
             A[p], X[p], Y[p] = act[i], pg[i], pd[i]
-        r = m.jouer_tour(loc, J, G, K, A, X, Y)
-        if r >= 0:
-            recuperer(loc, J, G, K, r, IA, net, idx, val)
+        tour_complet(loc, J, G, K, A, X, Y, [IA] * 3, net)
         m.fin_de_tour(loc, J, G, K)
     return loc, J, G, K
 
@@ -157,7 +155,7 @@ def analyser(net, positions=3000, essais=60, dossier="resultats"):
     merveilles = sorted(({"merveille": NOMS_MERVEILLES[w],
                           "victoires": round(100 * float(parts[merv == w].mean()), 1),
                           "points": round(float(total[merv == w].mean()), 1)}
-                         for w in range(7)), key=lambda x: -x["victoires"])
+                         for w in range(NM)), key=lambda x: -x["victoires"])
     noms = ["guerre", "trésor", "merveille", "civil", "science", "commerce", "guildes"]
     gagne = parts == 1
     points = [{"source": n, "gagnant": round(float(detail[gagne][:, i].mean()), 1),
@@ -174,7 +172,7 @@ def en_markdown(r):
     s = [
         "# Ce que l'IA a appris", "",
         f"Mesuré sur {r['positions']} positions, {r['essais_par_coup']} fins de partie jouées "
-        "par coup comparé. Jeu de base, 3 joueurs, faces A, trois IA de même niveau.", "",
+        "par coup comparé. Deuxième édition, 3 joueurs, trois IA de même niveau.", "",
         "**Gain** = points de % de victoire gagnés (ou perdus) en construisant cette carte plutôt "
         "que le meilleur autre coup de la main. **±** = marge d'erreur à 95 %. Si la marge dépasse "
         "le gain, on ne peut pas conclure.", "",

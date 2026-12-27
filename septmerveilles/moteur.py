@@ -14,24 +14,25 @@ from numba import njit
 
 from .donnees import (
     AGE_DE, BLEU, BOUCLIERS, BRUN, CHAINE, COULEUR, COUT, COUT_PIECES, GRIS, ID, JAUNE, JUMELLE,
-    M_COUT, M_EFFET, M_POINTS, M_PROD, NB_GUILDES_EN_JEU, NC, POINTS, PREMIERE_GUILDE, PROD, ROUGE,
-    SYMBOLE, VERT, VIOLET,
+    M_BOUCLIERS, M_BRUN, M_COULEUR, M_COUT, M_DEFAUSSE, M_DERNIERE, M_DOUBLE, M_ETAGES, M_GRIS,
+    M_PIECES, M_POINTS, M_PREMIERE, M_PROD, M_SCIENCE, NB_GUILDES_EN_JEU, NC, NM, POINTS,
+    PREMIERE_GUILDE, PROD, ROUGE, SYMBOLE, VERT, VIOLET,
 )
 
 # loc : 0-2 = main numéro s ; 3-5 = construite par le joueur loc-3
 DEFAUSSE, SOUS_MERVEILLE, PIOCHE, ABSENTE = 6, 7, 8, -1
 
 # Colonnes de J
-PIECES, MERV, ETAGES, VICT, DEFAITES, GRATUIT_UTILISE, BOUCL, PTS_BLEU = range(8)
-SCI = 8     # 8-10 : compas, rouage, tablette
-JOKER = 11  # symboles scientifiques au choix
-COUL = 12   # 12-18 : nombre de cartes par couleur
-RES = 19    # 19-25 : ressources fixes (vendables aux voisins)
-NJ = 26
+PIECES, MERV, ETAGES, VICT, DEFAITES, BOUCL, PTS_BLEU = range(7)
+SCI = 7     # 7-9 : compas, rouage, tablette
+JOKER = 10  # symboles scientifiques au choix
+COUL = 11   # 11-17 : nombre de cartes par couleur
+RES = 18    # 18-24 : ressources fixes (vendables aux voisins)
+NJ = 25
 
 # Modes d'action. Une action = carte * 4 + mode
 CONSTRUIRE, MERVEILLE, JETER, GRATUIT = range(4)
-MAX_ACTIONS = 32
+MAX_ACTIONS = 24
 
 C_FOSSE, C_EXPLOIT = ID["Fosse argileuse"], ID["Exploitation forestière"]
 C_CARAV, C_FORUM = ID["Caravansérail"], ID["Forum"]
@@ -39,7 +40,7 @@ C_EST, C_OUEST, C_MARCHE = ID["Comptoir est"], ID["Comptoir ouest"], ID["Marché
 C_VIGNOBLE, C_PORT, C_PHARE, C_ARENE = ID["Vignoble"], ID["Port"], ID["Phare"], ID["Arène"]
 G_SCIENCE = ID["Guilde des scientifiques"]
 M_BOIS, M_PIERRE, M_ARGILE, M_MINERAI = 1, 2, 4, 8
-M_BRUN, M_GRIS = 15, 112
+R_BRUNES, R_GRISES = 15, 112
 
 IMPOSSIBLE = 999
 
@@ -93,12 +94,14 @@ def achat(loc, J, p, cout):
     if loc[C_EXPLOIT] == moi:
         _source(dp, plein, besoin, n, M_BOIS | M_PIERRE, 0, 0)
     if loc[C_CARAV] == moi:
-        _source(dp, plein, besoin, n, M_BRUN, 0, 0)
+        _source(dp, plein, besoin, n, R_BRUNES, 0, 0)
     if loc[C_FORUM] == moi:
-        _source(dp, plein, besoin, n, M_GRIS, 0, 0)
+        _source(dp, plein, besoin, n, R_GRISES, 0, 0)
     for e in range(J[p, ETAGES]):
-        if M_EFFET[J[p, MERV], e] == 2:
-            _source(dp, plein, besoin, n, M_BRUN, 0, 0)
+        if M_BRUN[J[p, MERV], e]:
+            _source(dp, plein, besoin, n, R_BRUNES, 0, 0)
+        if M_GRIS[J[p, MERV], e]:
+            _source(dp, plein, besoin, n, R_GRISES, 0, 0)
     if dp[plein] == 0:
         return 0, 0
     g, d = (p + 1) % 3, (p + 2) % 3
@@ -133,16 +136,26 @@ def deja_construite(loc, p, c):
 
 
 @njit(cache=True)
+def gratuite(J, G, p, c):
+    """Pouvoirs d'Olympie : c peut-elle être construite sans payer ?"""
+    w = J[p, MERV]
+    for e in range(J[p, ETAGES]):
+        if ((M_COULEUR[w, e] and J[p, COUL + COULEUR[c]] == 0)
+                or (M_PREMIERE[w, e] and G[1] == 0) or (M_DERNIERE[w, e] and G[1] == 5)):
+            return True
+    return False
+
+
+@njit(cache=True)
 def actions_legales(loc, J, G, p, act, payG, payD):
     """Remplit act (carte*4+mode) et les paiements ; renvoie leur nombre."""
     s = main_de(p, G[0], G[1])
     w, e, or_ = J[p, MERV], J[p, ETAGES], J[p, PIECES]
     etage_ok = False
     mg = md = 0
-    if e < 3:
+    if e < M_ETAGES[w]:
         mg, md = achat(loc, J, p, M_COUT[w, e])
         etage_ok = mg + md <= or_
-    gratuit = w == 5 and e >= 2 and J[p, GRATUIT_UTILISE] == 0
     n = 0
     for c in range(NC):
         if loc[c] != s:
@@ -154,12 +167,12 @@ def actions_legales(loc, J, G, p, act, payG, payD):
             g = d = 0
             if not chaine:
                 g, d = achat(loc, J, p, COUT[c])
-            if chaine or g + d + COUT_PIECES[c] <= or_:
-                act[n], payG[n], payD[n] = c * 4 + CONSTRUIRE, g, d
-                n += 1
-            # La construction gratuite d'Olympie n'a d'intérêt que si la carte coûte.
-            if gratuit and not chaine and g + d + COUT_PIECES[c] > 0:
+            prix = g + d + COUT_PIECES[c]
+            if prix > 0 and gratuite(J, G, p, c):  # jamais intéressant de payer quand même
                 act[n], payG[n], payD[n] = c * 4 + GRATUIT, 0, 0
+                n += 1
+            elif prix <= or_:
+                act[n], payG[n], payD[n] = c * 4 + CONSTRUIRE, g, d
                 n += 1
         if etage_ok:
             act[n], payG[n], payD[n] = c * 4 + MERVEILLE, mg, md
@@ -207,16 +220,12 @@ def poser(loc, J, p, a, g, d):
     J[p, PIECES] -= g + d
     if mode == MERVEILLE:
         loc[c] = SOUS_MERVEILLE
-        effet = M_EFFET[J[p, MERV], J[p, ETAGES]]
+        w, e = J[p, MERV], J[p, ETAGES]
         J[p, ETAGES] += 1
-        if effet == 1:
-            J[p, BOUCL] += 2
-        elif effet == 4:
-            J[p, JOKER] += 1
+        J[p, BOUCL] += M_BOUCLIERS[w, e]
+        J[p, JOKER] += M_SCIENCE[w, e]
         return
-    if mode == GRATUIT:
-        J[p, GRATUIT_UTILISE] = 1
-    else:
+    if mode != GRATUIT:
         J[p, PIECES] -= COUT_PIECES[c]
     poser_carte(loc, J, p, c)
 
@@ -230,8 +239,7 @@ def encaisser(J, p, a, g, d):
     if mode == JETER:
         J[p, PIECES] += 3
     elif mode == MERVEILLE:
-        if M_EFFET[J[p, MERV], J[p, ETAGES] - 1] == 3:
-            J[p, PIECES] += 9
+        J[p, PIECES] += M_PIECES[J[p, MERV], J[p, ETAGES] - 1]
     else:
         J[p, PIECES] += pieces_carte(J, p, c)
 
@@ -279,8 +287,8 @@ def score(loc, J, p, s):
             s[6] += J[g, COUL + VERT] + J[d, COUL + VERT]
         if loc[G0 + 4] == moi:
             s[6] += J[g, COUL + ROUGE] + J[d, COUL + ROUGE]
-        if loc[G0 + 5] == moi:
-            s[6] += J[g, DEFAITES] + J[d, DEFAITES]
+        if loc[G0 + 5] == moi and J[p, ETAGES] == M_ETAGES[J[p, MERV]]:
+            s[6] += 7
         if loc[G0 + 6] == moi:
             s[6] += J[p, COUL + BRUN] + J[p, COUL + GRIS] + J[p, COUL + VIOLET]
         if loc[G0 + 8] == moi:
@@ -339,13 +347,12 @@ def distribuer(loc, J, G, K):
     K[:] = -1
     G[1] = 0
     for p in range(3):
-        J[p, GRATUIT_UTILISE] = 0
         regarder_main(loc, G, K, p)
 
 
 @njit(cache=True)
 def nouvelle_partie(m0, m1, m2):
-    """Merveille -1 = tirée au hasard (toujours trois merveilles différentes)."""
+    """Merveille -1 = cité et face tirées au hasard (toujours trois cités différentes)."""
     loc = np.full(NC, PIOCHE, np.int8)
     J = np.zeros((3, NJ), np.int64)
     G = np.zeros(2, np.int64)
@@ -353,8 +360,8 @@ def nouvelle_partie(m0, m1, m2):
     choix = np.array([m0, m1, m2])
     for p in range(3):
         while choix[p] < 0:
-            m = np.random.randint(7)
-            if m != choix[0] and m != choix[1] and m != choix[2]:
+            m = np.random.randint(NM)
+            if m // 2 != choix[0] // 2 and m // 2 != choix[1] // 2 and m // 2 != choix[2] // 2:
                 choix[p] = m
         J[p, MERV] = choix[p]
         J[p, PIECES] = 3
@@ -367,9 +374,9 @@ def nouvelle_partie(m0, m1, m2):
 @njit(cache=True)
 def jouer_tour(loc, J, G, K, act, g, d):
     """Les trois actions sont simultanées. Renvoie le joueur qui doit choisir une
-    carte dans la défausse (Halicarnasse, étage 2), ou -1.
+    carte dans la défausse (Halicarnasse), ou -1.
 
-    L'appelant doit ensuite appeler fin_de_tour."""
+    Au dernier tour d'un âge, joue_double dit si quelqu'un garde encore sa 7e carte."""
     recup = -1
     for p in range(3):
         c, mode = act[p] // 4, act[p] % 4
@@ -378,15 +385,35 @@ def jouer_tour(loc, J, G, K, act, g, d):
             K[:, c] = -2  # tout le monde l'a vue
         else:
             K[p, c] = -2
-            if mode == MERVEILLE and M_EFFET[J[p, MERV], J[p, ETAGES] - 1] == 6:
+            if mode == MERVEILLE and M_DEFAUSSE[J[p, MERV], J[p, ETAGES] - 1]:
                 recup = p
     for p in range(3):
         encaisser(J, p, act[p], g[p], d[p])
     if G[1] == 5:  # la 7e carte part à la défausse, sans rapporter de pièces
+        q = joue_double(J, G)
         for c in range(NC):
-            if 0 <= loc[c] < 3:
+            if 0 <= loc[c] < 3 and (q < 0 or loc[c] != main_de(q, G[0], 5)):
                 loc[c] = DEFAUSSE
     return recup
+
+
+@njit(cache=True)
+def joue_double(J, G):
+    """Joueur qui joue aussi sa 7e carte à la fin de cet âge (Babylone nuit), ou -1."""
+    if G[1] == 5:
+        for p in range(3):
+            for e in range(J[p, ETAGES]):
+                if M_DOUBLE[J[p, MERV], e]:
+                    return p
+    return -1
+
+
+@njit(cache=True)
+def jouer_septieme(loc, J, K, p, a, g, d):
+    """La 7e carte de Babylone : un petit tour à elle seule, avant la guerre."""
+    poser(loc, J, p, a, g, d)
+    encaisser(J, p, a, g, d)
+    K[:, a // 4] = -2
 
 
 @njit(cache=True)

@@ -7,14 +7,14 @@ from .donnees import (
 )
 from .moteur import (
     BOUCL, COUL, DEFAUSSE, JETER, MAX_ACTIONS, MERV, MERVEILLE, PIECES,
-    actions_legales, deja_construite, encaisser, fin_de_tour, jouer_tour, nouvelle_partie,
+    actions_legales, deja_construite, encaisser, fin_de_tour, joue_double, jouer_septieme, jouer_tour, nouvelle_partie,
     parts_de_victoire, pieces_carte, poser, poser_carte, score, tirer_monde,
 )
 from .reseau import MAX_ACTIFS, apres_coup, decrire, evaluer
 
 HASARD, GLOUTON, EXPERT, IA, IA_B = range(5)
 NOMS_JOUEURS = ["hasard", "glouton", "expert", "ia", "ia_b"]
-MAX_DECISIONS = 20  # 18 tours + une récupération dans la défausse
+MAX_DECISIONS = 21  # 18 tours + au plus 3 choix en plus (Babylone ou Halicarnasse)
 
 
 @njit(cache=True)
@@ -88,7 +88,7 @@ def choisir(loc, J, G, K, p, qui, net, temp, act, pg, pd, notes, idx, val):
 
 @njit(cache=True)
 def recuperer(loc, J, G, K, p, qui, net, idx, val):
-    """Halicarnasse, étage 2 : construire gratuitement une carte de la défausse."""
+    """Halicarnasse : construire gratuitement une carte de la défausse."""
     mieux, note = -1, -1e18
     s = np.empty(7, np.int64)
     for c in range(NC):
@@ -111,6 +111,42 @@ def recuperer(loc, J, G, K, p, qui, net, idx, val):
         J[p, PIECES] += pieces_carte(J, p, mieux)
         K[:, mieux] = -2
     return mieux, note
+
+
+@njit(cache=True)
+def resoudre_tour(loc, J, G, K, A, PG, PD, qui, netA, netB, temp, X, V, nd):
+    """Joue les trois coups choisis, puis la 7e carte de Babylone et la défausse d'Halicarnasse.
+
+    Renvoie (action de la 7e carte ou -1, carte récupérée ou -1)."""
+    idx, val = np.empty(MAX_ACTIFS, np.int64), np.empty(MAX_ACTIFS, np.float32)
+    septieme = carte = -1
+    r = jouer_tour(loc, J, G, K, A, PG, PD)
+    p = joue_double(J, G)
+    if p >= 0:
+        act = np.empty(MAX_ACTIONS, np.int64)
+        pg, pd = np.empty(MAX_ACTIONS, np.int64), np.empty(MAX_ACTIONS, np.int64)
+        notes = np.empty(MAX_ACTIONS, np.float64)
+        i, _ = choisir(loc, J, G, K, p, qui[p], netB if qui[p] == IA_B else netA, temp,
+                       act, pg, pd, notes, idx, val)
+        septieme = act[i]
+        jouer_septieme(loc, J, K, p, act[i], pg[i], pd[i])
+        if X.shape[0] > 0:
+            noter_position(loc, J, G, K, p, notes[i], idx, val, X, V, nd)
+    if r >= 0:
+        carte, note = recuperer(loc, J, G, K, r, qui[r], netB if qui[r] == IA_B else netA,
+                                idx, val)
+        if X.shape[0] > 0 and carte >= 0:
+            noter_position(loc, J, G, K, r, note, idx, val, X, V, nd)
+    return septieme, carte
+
+
+@njit(cache=True)
+def noter_position(loc, J, G, K, p, note, idx, val, X, V, nd):
+    k = decrire(loc, J, G, K[p], p, idx, val)
+    for j in range(k):
+        X[p, nd[p], idx[j]] = val[j]
+    V[p, nd[p]] = note
+    nd[p] += 1
 
 
 @njit(cache=True)
@@ -144,18 +180,15 @@ def derouler(loc, J, G, K, qui, netA, netB, temp, jf, coup, X, V, nd):
                 V[p, nd[p]] = notes[i]
                 nd[p] += 1
         jf = -1
-        r = jouer_tour(loc, J, G, K, A, PG, PD)
-        if r >= 0:
-            net = netB if qui[r] == IA_B else netA
-            c, note = recuperer(loc, J, G, K, r, qui[r], net, idx, val)
-            if X.shape[0] > 0 and c >= 0:
-                k = decrire(loc, J, G, K[r], r, idx, val)
-                for j in range(k):
-                    X[r, nd[r], idx[j]] = val[j]
-                V[r, nd[r]] = note
-                nd[r] += 1
+        resoudre_tour(loc, J, G, K, A, PG, PD, qui, netA, netB, temp, X, V, nd)
         if fin_de_tour(loc, J, G, K):
             return
+
+
+def tour_complet(loc, J, G, K, A, PG, PD, qui, net):
+    """resoudre_tour pour une partie menée depuis Python, sans enregistrement."""
+    return resoudre_tour(loc, J, G, K, A, PG, PD, np.asarray(qui), net, net, 0.0,
+                         np.zeros((0, 0, 0), np.float32), np.zeros((0, 0)), np.zeros(3, np.int64))
 
 
 @njit(parallel=True, cache=True)

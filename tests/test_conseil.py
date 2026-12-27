@@ -8,7 +8,7 @@ import pytest
 from septmerveilles import moteur as m
 from septmerveilles.conseil import conseiller, lire_situation
 from septmerveilles.donnees import NOMS, NOMS_MERVEILLES
-from septmerveilles.partie import EXPERT, choisir
+from septmerveilles.partie import EXPERT, choisir, tour_complet
 from septmerveilles.reseau import MAX_ACTIFS, nouveau_reseau
 
 BASE = json.loads((Path(__file__).parent.parent / "exemples/situation.json").read_text())
@@ -18,6 +18,9 @@ def test_exemple():
     loc, J, G, K = lire_situation(BASE)
     assert J[0, m.SCI:m.SCI + 3].tolist() == [0, 1, 1]
     assert J[:, m.BOUCL].tolist() == [0, 4, 0]
+    d = copy.deepcopy(BASE)
+    d["voisin_gauche"]["etages"] = 1  # Rhodes nuit : 1 bouclier par étage
+    assert lire_situation(d)[1][1, m.BOUCL] == 5
     r = conseiller((loc, J, G, K), 0, nouveau_reseau(8, 8), essais=20)
     assert len(r) == 8 and all(0 <= x["victoire"] <= 1 for x in r)
 
@@ -41,7 +44,7 @@ def test_erreurs_claires(champ, valeur, message):
 def test_le_conseiller_ne_triche_pas():
     """Échanger des cartes que je n'ai pas vues ne doit rien changer au conseil."""
     m.graine(3)
-    loc, J, G, K = m.nouvelle_partie(0, 1, 2)
+    loc, J, G, K = m.nouvelle_partie(0, 2, 4)
     net = nouveau_reseau(8, 8)
     a = conseiller((loc, J, G, K), 0, net, essais=30)
     x, y = np.flatnonzero(loc == 1)[0], np.flatnonzero(loc == 2)[0]
@@ -64,7 +67,7 @@ def test_json_equivalent_a_la_vraie_partie():
             for p in range(3):
                 i, _n = choisir(loc, J, G, K, p, EXPERT, net, 0.0, act, pg, pd, notes, idx, val)
                 A[p], X[p], Y[p] = act[i], pg[i], pd[i]
-            m.jouer_tour(loc, J, G, K, A, X, Y)
+            tour_complet(loc, J, G, K, A, X, Y, [EXPERT] * 3, net)
             m.fin_de_tour(loc, J, G, K)
         noms = lambda masque: [NOMS[c] for c in np.flatnonzero(masque)]
         d = {"age": int(G[0]) + 1, "tour": int(G[1]) + 1,
@@ -72,7 +75,6 @@ def test_json_equivalent_a_la_vraie_partie():
         for p, q in enumerate(("moi", "voisin_gauche", "voisin_droite")):
             d[q] = {"merveille": NOMS_MERVEILLES[J[p, m.MERV]], "pieces": int(J[p, m.PIECES]),
                     "etages": int(J[p, m.ETAGES]), "points_guerre": int(J[p, m.VICT]),
-                    "defaites": int(J[p, m.DEFAITES]), "cartes": noms(loc == 3 + p),
-                    "gratuite_utilisee": bool(J[p, m.GRATUIT_UTILISE])}
+                    "defaites": int(J[p, m.DEFAITES]), "cartes": noms(loc == 3 + p)}
         J2 = lire_situation(json.loads(json.dumps(d)))[1]
         assert np.array_equal(J, J2)

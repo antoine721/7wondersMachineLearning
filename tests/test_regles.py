@@ -1,18 +1,16 @@
 """Règles vérifiées à la main, plus des parties aléatoires contrôlées de bout en bout."""
-import itertools
-
 import numpy as np
 import pytest
 
 from septmerveilles import moteur as m
 from septmerveilles.donnees import (
-    AGE_1, AGE_2, AGE_3, COUT, ID, NC, PROD, carte, merveille,
+    AGE_1, AGE_2, AGE_3, COUT, ID, NC, NOMS_MERVEILLES, PROD, carte, merveille,
 )
-from septmerveilles.partie import EXPERT, HASARD, choisir
+from septmerveilles.partie import EXPERT, GLOUTON, HASARD, choisir, tour_complet
 from septmerveilles.reseau import MAX_ACTIFS, NF, decrire, nouveau_reseau
 
 
-def etat(merveilles=("Gizeh", "Rhodes", "Babylone"), cartes=((), (), ()), pieces=(3, 3, 3)):
+def etat(merveilles=("Gizeh jour", "Rhodes jour", "Olympie jour"), cartes=((), (), ()), pieces=(3, 3, 3)):
     loc, J, G, K = m.nouvelle_partie(*[merveille(x) for x in merveilles])
     loc[:] = m.PIOCHE
     for p in range(3):
@@ -45,7 +43,7 @@ def test_science(a, b, c, j, attendu):
 
 
 def test_achat():
-    # Gizeh produit de la pierre ; Rhodes (gauche) du minerai ; Babylone (droite) de l'argile
+    # Gizeh produit de la pierre ; Rhodes (gauche) du minerai ; Olympie (droite) de l'argile
     loc, J, _, _ = etat()
     assert m.achat(loc, J, 0, cout("P")) == (0, 0)
     assert m.achat(loc, J, 0, cout("M")) == (2, 0)
@@ -88,8 +86,11 @@ def achat_force_brute(loc, J, p, c):
             for nom, ens in (("Caravansérail", {0, 1, 2, 3}), ("Forum", {4, 5, 6})):
                 if loc[ID[nom]] == 3 + q:
                     sources.append((ens, 0))
-            if J[q, m.MERV] == 2 and J[q, m.ETAGES] >= 2:
+            nom, e = NOMS_MERVEILLES[J[q, m.MERV]], J[q, m.ETAGES]
+            if (nom, e >= 2) == ("Alexandrie jour", True) or (nom == "Alexandrie nuit" and e >= 1):
                 sources.append(({0, 1, 2, 3}, 0))
+            if nom == "Alexandrie nuit" and e >= 2:
+                sources.append(({4, 5, 6}, 0))
     meilleur = [m.IMPOSSIBLE * 2]
 
     def essayer(i, pris, prix):
@@ -136,7 +137,7 @@ def test_effets_jaunes_et_guildes():
     assert m.pieces_carte(J, 0, carte("Phare")) == 4  # se compte elle-même
     assert m.pieces_carte(J, 0, carte("Arène")) == 6
     assert points(loc, J)[1]["commerce"] == 1 + 4 + 2
-    for g, attendu in (("travailleurs", 3), ("artisans", 2), ("magistrats", 1), ("bâtisseurs", 3),
+    for g, attendu in (("travailleurs", 3), ("décorateurs", 0), ("artisans", 2), ("magistrats", 1), ("bâtisseurs", 3),
                        ("armateurs", 2), ("commerçants", 0)):
         l2, J2 = loc.copy(), J.copy()
         m.poser_carte(l2, J2, 0, carte("Guilde des " + g))
@@ -154,6 +155,72 @@ def test_victoire_relative_et_egalites():
     J[0, m.PIECES] = 2
     m.parts_de_victoire(loc, J, w)
     assert w.tolist() == [0.5, 0.5, 0]
+
+
+def actions(loc, J, G, p):
+    a, g, d = (np.empty(32, np.int64) for _ in range(3))
+    n = m.actions_legales(loc, J, G, p, a, g, d)
+    return {int(a[i]): (int(g[i]), int(d[i])) for i in range(n)}
+
+
+def test_chainages_2020():
+    from septmerveilles.donnees import CHAINE, NOMS
+    chaine = lambda n: {NOMS[c] for c in CHAINE[ID[n]] if c >= 0}
+    assert chaine("Panthéon") == {"Autel"} and chaine("Jardins") == {"Théâtre"}
+    assert not chaine("Temple") and not chaine("Statue")
+    # chaque carte verte des âges I et II en débloque deux (règle rappelée par le livret)
+    for n in ("Officine", "Atelier", "Dispensaire", "Laboratoire", "Bibliothèque", "École"):
+        assert (CHAINE == ID[n]).sum() == 2, n
+
+
+def test_guilde_des_decorateurs():
+    loc, J, _, _ = etat(("Rhodes nuit", "Gizeh nuit", "Olympie jour"), (("Guilde des décorateurs",),) + ((),) * 2)
+    J[0, m.ETAGES] = 1
+    assert points(loc, J)[1]["guildes"] == 0
+    J[0, m.ETAGES] = 2  # Rhodes nuit n'a que deux étages
+    assert points(loc, J)[1]["guildes"] == 7
+
+
+@pytest.mark.parametrize("face,etages,tour,cartes,attendu", [
+    ("jour", 2, 3, (), True), ("jour", 1, 3, (), False), ("jour", 2, 3, ("Caserne",), False),
+    ("nuit", 1, 0, ("Caserne",), True), ("nuit", 1, 5, (), False), ("nuit", 2, 5, (), True),
+    ("nuit", 2, 3, (), False),
+])
+def test_olympie(face, etages, tour, cartes, attendu):
+    loc, J, G, _ = etat((f"Olympie {face}", "Gizeh jour", "Rhodes jour"), (cartes, (), ()), (0, 0, 0))
+    J[0, m.ETAGES] = etages
+    G[:] = 1, tour
+    c = carte("Muraille")
+    loc[c] = m.main_de(0, 1, tour)
+    assert (c * 4 + m.GRATUIT in actions(loc, J, G, 0)) == attendu
+
+
+def test_rhodes_nuit_et_ephese():
+    loc, J, G, _ = etat(("Rhodes nuit", "Gizeh jour", "Éphèse nuit"))
+    c = carte("Autel")
+    m.poser(loc, J, 0, c * 4 + m.MERVEILLE, 0, 0)
+    m.encaisser(J, 0, c * 4 + m.MERVEILLE, 0, 0)
+    assert (J[0, m.BOUCL], J[0, m.PIECES], points(loc, J)[1]["merveille"]) == (1, 6, 3)
+    m.poser(loc, J, 2, c * 4 + m.MERVEILLE, 0, 0)
+    m.encaisser(J, 2, c * 4 + m.MERVEILLE, 0, 0)
+    assert J[2, m.PIECES] == 7
+
+
+def test_babylone_nuit_joue_sept_cartes():
+    """Avec l'étage 1, la 7e carte est jouée et non perdue ; sans lui, elle est défaussée."""
+    net = nouveau_reseau(8, 8)
+    for etages in (0, 1):
+        m.graine(4)
+        loc, J, G, K = m.nouvelle_partie(*map(merveille, ("Babylone nuit", "Gizeh jour", "Rhodes jour")))
+        J[0, m.ETAGES] = etages
+        G[1] = 5
+        for s in range(3):
+            loc[np.flatnonzero(loc == s)[2:]] = m.PIOCHE
+        A = np.array([np.flatnonzero(loc == m.main_de(p, 0, 5))[0] * 4 + m.JETER for p in range(3)])
+        z = np.zeros(3, np.int64)
+        sept, _ = tour_complet(loc, J, G, K, A, z, z, [GLOUTON] * 3, net)
+        assert (sept >= 0) == bool(etages)
+        assert not ((loc >= 0) & (loc < 3)).any()
 
 
 def test_sens_de_passage():
@@ -178,7 +245,7 @@ def test_parties_completes():
     rng = np.random.default_rng(0)
     for partie in range(600):
         loc, J, G, K = m.nouvelle_partie(-1, -1, -1)
-        assert len(set(J[:, m.MERV])) == 3
+        assert len(set(J[:, m.MERV] // 2)) == 3
         tours = 0
         while True:
             taille = 7 - G[1]
@@ -207,7 +274,7 @@ def test_parties_completes():
                         assert np.array_equal(L == q, loc == q)
                     if G[0] == 2:
                         assert (L[58:] == m.ABSENTE).sum() == 5
-            m.jouer_tour(loc, J, G, K, np.array(A), np.array(X), np.array(Y))
+            tour_complet(loc, J, G, K, np.array(A), np.array(X), np.array(Y), [qui] * 3, net)
             assert (J[:, m.PIECES] >= 0).all()
             for p in range(3):
                 etat_recalcule(loc, J, p)

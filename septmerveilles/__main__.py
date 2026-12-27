@@ -9,7 +9,7 @@ import numpy as np
 from . import moteur as m
 from .conseil import conseiller, lire_situation, nom_action, noter
 from .donnees import NOMS, NOMS_MERVEILLES, merveille
-from .partie import IA, NOMS_JOUEURS, choisir, recuperer
+from .partie import IA, NOMS_JOUEURS, choisir, tour_complet
 from .reseau import MAX_ACTIFS, charger
 
 MODELE = Path(__file__).resolve().parent.parent / "modeles" / "ia.npz"
@@ -43,7 +43,7 @@ def cmd_partie(o, net):
     loc, J, G, K = m.nouvelle_partie(merveille(o.merveille) if o.merveille else -1, -1, -1)
     noms = ["Moi", "Gauche", "Droite"]
     for p in range(3):
-        print(f"{noms[p]:<7}: {NOMS_MERVEILLES[J[p, m.MERV]]:<13}"
+        print(f"{noms[p]:<7}: {NOMS_MERVEILLES[J[p, m.MERV]]:<18}"
               f"({'ia' if p == 0 else o.contre})")
     act, pg, pd = (np.empty(m.MAX_ACTIONS, np.int64) for _ in range(3))
     notes = np.empty(m.MAX_ACTIONS)
@@ -70,11 +70,15 @@ def cmd_partie(o, net):
             print(f"  {'->' if i == 0 else '  '} {100 * x:4.0f} %  {coup}")
         for p in (1, 2):
             print(f"  {noms[p]} : {nom_action(A[p], J[p, m.ETAGES])}")
-        r = m.jouer_tour(loc, J, G, K, A, X, Y)
-        if r >= 0:
-            c, _ = recuperer(loc, J, G, K, r, IA if r == 0 else adv, net, idx, val)
-            if c >= 0:
-                print(f"  {noms[r]} récupère dans la défausse : {NOMS[c]}")
+        etages = J[:, m.ETAGES].copy()
+        sept, c = tour_complet(loc, J, G, K, A, X, Y, [IA, adv, adv], net)
+        if sept >= 0:
+            p = m.joue_double(J, G)
+            avant = etages[p] + (A[p] % 4 == m.MERVEILLE)
+            print(f"  {noms[p]} joue aussi sa 7e carte : {nom_action(sept, avant)}")
+        if c >= 0:
+            p = next(q for q in range(3) if J[q, m.MERV] // 2 == 6)
+            print(f"  {noms[p]} récupère dans la défausse : {NOMS[c]}")
         dernier = G[1] == 5
         fini = m.fin_de_tour(loc, J, G, K)
         if dernier:
@@ -100,7 +104,7 @@ def main():
     x.add_argument("--json", action="store_true")
     x = s.add_parser("partie", help="simuler une partie commentée")
     x.add_argument("--contre", choices=["hasard", "glouton", "expert", "ia"], default="ia")
-    x.add_argument("--merveille", help="ma merveille (sinon au hasard)")
+    x.add_argument("--merveille", help='ma merveille et sa face, ex. "Gizeh nuit"')
     x.add_argument("--graine", type=int, default=1, help="autre nombre = autre partie")
     x.add_argument("--essais", type=int, default=0,
                    help="fins de partie jouées par coup (0 = avis direct du réseau)")

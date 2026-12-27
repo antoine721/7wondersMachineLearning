@@ -6,13 +6,13 @@ de l'état, on décrit le résultat, et le réseau répond « voici ta chance de
 import numpy as np
 from numba import njit
 
-from .donnees import NC
+from .donnees import NC, NM
 from .moteur import (
     BOUCL, COUL, DEFAITES, ETAGES, JOKER, MERV, PIECES, RES, SCI, VICT, encaisser,
     main_de, poser, score,
 )
 
-PAR_JOUEUR = NC + 7 + 4 + 34
+PAR_JOUEUR = NC + NM + 5 + 34
 NF = 3 * PAR_JOUEUR + 3 * NC + 18 + 6
 MAX_ACTIFS = 400
 
@@ -35,10 +35,10 @@ def decrire(loc, J, G, Kp, p, idx, val):
         b += NC
         idx[n], val[n] = b + J[q, MERV], 1.0
         n += 1
-        b += 7
+        b += NM
         idx[n], val[n] = b + J[q, ETAGES], 1.0
         n += 1
-        b += 4
+        b += 5
         total[k] = score(loc, J, q, s)
         for i in range(7):
             idx[n + i], val[n + i] = b + i, s[i] / 10.0

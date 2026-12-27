@@ -6,7 +6,7 @@ from .donnees import AGE_DE, M_PROD, NC, NOMS, NOMS_MERVEILLES, carte, merveille
 from .partie import simuler_coups
 from .reseau import MAX_ACTIFS, apres_coup, evaluer
 
-LIMITES = {"pieces": (0, 200), "etages": (0, 3), "points_guerre": (0, 18), "defaites": (0, 6)}
+LIMITES = {"pieces": (0, 200), "etages": (0, 4), "points_guerre": (0, 18), "defaites": (0, 6)}
 
 
 def lire_situation(d):
@@ -46,7 +46,7 @@ def lire_situation(d):
     places = set()
     for p, qui in enumerate(("moi", "voisin_gauche", "voisin_droite")):
         j = d[qui]
-        inconnus = set(j) - {"merveille", "cartes", "gratuite_utilisee"} - set(LIMITES)
+        inconnus = set(j) - {"merveille", "cartes"} - set(LIMITES)
         if inconnus:
             raise ValueError(f"Champs inconnus dans {qui} : {sorted(inconnus)}")
         for champ, (bas, haut) in LIMITES.items():
@@ -57,15 +57,16 @@ def lire_situation(d):
         J[p, m.ETAGES] = j.get("etages", 0)
         J[p, m.VICT] = j.get("points_guerre", 0)
         J[p, m.DEFAITES] = j.get("defaites", 0)
-        J[p, m.GRATUIT_UTILISE] = bool(j.get("gratuite_utilisee", False))
         J[p, m.RES:m.RES + 7] = M_PROD[J[p, m.MERV]]
-        if J[p, m.ETAGES] >= 2:
-            J[p, m.BOUCL] += 2 * (NOMS_MERVEILLES[J[p, m.MERV]] == "Rhodes")
-            J[p, m.JOKER] += NOMS_MERVEILLES[J[p, m.MERV]] == "Babylone"
+        w, e = J[p, m.MERV], J[p, m.ETAGES]
+        if e > m.M_ETAGES[w]:
+            raise ValueError(f"{NOMS_MERVEILLES[w]} n'a que {m.M_ETAGES[w]} étages")
+        J[p, m.BOUCL] += m.M_BOUCLIERS[w, :e].sum()
+        J[p, m.JOKER] += m.M_SCIENCE[w, :e].sum()
         for nom in j.get("cartes", []):
             m.poser_carte(loc, J, p, placer(nom, None))
-    if len(set(J[:, m.MERV])) < 3:
-        raise ValueError("Les trois merveilles doivent être différentes")
+    if len(set(J[:, m.MERV] // 2)) < 3:
+        raise ValueError("Les trois cités doivent être différentes")
     for nom in d.get("defausse", []):
         K[0, placer(nom, m.DEFAUSSE)] = -2
     for c in range(NC):

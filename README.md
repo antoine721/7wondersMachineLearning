@@ -7,11 +7,11 @@ conseiller : tu décris ta situation, il te donne ta chance de gagner pour chaqu
 
 | Question | Choix |
 |---|---|
-| Jeu | 7 Wonders de base, **première édition**, 3 joueurs, faces A, sans extension |
+| Jeu | 7 Wonders, **deuxième édition (2020)**, 3 joueurs, faces **jour et nuit**, sans extension |
 | But de l'IA | **Finir premier.** Pas « marquer beaucoup » : une partie gagnée 45 à 44 vaut 1, une partie perdue 60 à 61 vaut 0 |
 | Égalité | Le plus de pièces gagne ; si c'est encore égal, victoire partagée |
 | Ce que voit l'IA | Seulement ce qu'un joueur attentif sait : les cartes posées, sa main, et les mains qu'elle a déjà vues passer |
-| Coups possibles | Construire, bâtir un étage de merveille, défausser, pouvoirs d'Olympie et d'Halicarnasse |
+| Coups possibles | Construire, bâtir un étage de merveille, défausser, et les pouvoirs des merveilles (constructions gratuites d'Olympie, 7e carte de Babylone, défausse d'Halicarnasse) |
 | Niveau de référence | 33,3 % de victoires = même niveau que les adversaires |
 
 ## Utilisation
@@ -30,7 +30,7 @@ python -m septmerveilles conseil exemples/situation.json
 (`--graine 2`, `3`... pour d'autres parties) :
 
 ```bash
-python -m septmerveilles partie --contre ia --merveille Gizeh
+python -m septmerveilles partie --contre ia --merveille "Gizeh jour"
 ```
 
 Les autres commandes : `evaluer` (niveau de l'IA), `analyser` (quelles cartes font gagner),
@@ -43,24 +43,25 @@ Les autres commandes : `evaluer` (niveau de l'IA), `analyser` (quelles cartes fo
   "age": 2,
   "tour": 2,
   "moi": {
-    "merveille": "Gizeh",
+    "merveille": "Gizeh jour",
     "pieces": 4,
     "etages": 1,
     "points_guerre": 0,
     "defaites": 1,
     "cartes": ["Chantier", "Presse I", "Scriptorium"]
   },
-  "voisin_gauche": {"merveille": "Rhodes", "pieces": 5, "cartes": ["Filon", "Caserne"]},
-  "voisin_droite": {"merveille": "Éphèse", "pieces": 6, "cartes": ["Cavité", "Bains"]},
+  "voisin_gauche": {"merveille": "Rhodes nuit", "pieces": 5, "cartes": ["Filon", "Caserne"]},
+  "voisin_droite": {"merveille": "Éphèse jour", "pieces": 6, "cartes": ["Cavité", "Bains"]},
   "main": ["Laboratoire", "École", "Écuries", "Temple", "Fonderie", "Vignoble"],
   "vues_chez_gauche": ["Champs de tir", "Statue"]
 }
 ```
 
+- La merveille se note avec sa face : `Gizeh jour` ou `Gizeh nuit`.
 - `tour` va de 1 à 6 ; la main a donc 7 cartes au tour 1 et 2 au tour 6.
 - `points_guerre` : total des jetons de victoire (+1, +3, +5). `defaites` : nombre de jetons -1.
 - Facultatif : `vues_chez_gauche` et `vues_chez_droite`, les cartes que tu sais être dans leurs
-  mains ; `defausse`, les cartes que tu sais défaussées ; `gratuite_utilisee` pour Olympie.
+  mains ; `defausse`, les cartes que tu sais défaussées.
 - Les cartes grises portent leur âge : `Presse I`, `Presse II`. Accents et majuscules sont
   facultatifs. Tous les noms sont dans `septmerveilles/donnees.py`.
 
@@ -86,10 +87,7 @@ Le détail par carte et par situation est dans [`resultats/analyse.md`](resultat
 
 - L'IA a appris contre elle-même. Ses pourcentages supposent des adversaires qui jouent comme
   elle ; face à des humains, l'ordre des coups est plus fiable que le chiffre exact.
-- La deuxième édition (2020) change des merveilles, des chaînages et des coûts : il faudrait
-  adapter `donnees.py` puis réentraîner.
-- Les données des cartes viennent de la mémoire du modèle qui a écrit ce code. Une recherche web
-  en a confirmé la plupart, par des résumés et non par les règles officielles. Un point reste
-  contredit par une liste de fan : le coût de la Guilde des armateurs (ici 3 bois, papyrus,
-  verre). À comparer avec tes cartes.
+- Les données viennent du wiki 7-wonders.fandom.com. Les 14 plateaux ont été comparés à leurs
+  photos ; les cartes, elles, reposent sur le texte du wiki. En cas d'écart avec ta boîte,
+  corrige `donnees.py` et relance `entrainer`.
 - Quand deux achats coûtent le même prix, le jeu paie d'office le voisin qui a le moins de pièces.

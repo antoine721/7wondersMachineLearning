@@ -1,4 +1,7 @@
-"""Cartes et merveilles : 7 Wonders, première édition, 3 joueurs, faces A.
+"""Cartes et merveilles : 7 Wonders, deuxième édition (2020), 3 joueurs, faces jour et nuit.
+
+Sources : liste des cartes à 3 joueurs et plateaux du wiki 7-wonders.fandom.com (les 14 plateaux
+ont été comparés à leurs photos), règles officielles de Repos Production.
 
 C'est le seul fichier à modifier pour corriger une carte.
 Coûts : B bois, P pierre, A argile, M minerai, V verre, Y papyrus, T tissu, $ pièce.
@@ -27,8 +30,8 @@ AGE_1 = [
     ("Verrerie I", "gris", "", "V", []),
     ("Presse I", "gris", "", "Y", []),
     ("Bains", "bleu", "P", 3, []),
-    ("Autel", "bleu", "", 2, []),
-    ("Théâtre", "bleu", "", 2, []),
+    ("Autel", "bleu", "", 3, []),
+    ("Théâtre", "bleu", "", 3, []),
     ("Comptoir est", "jaune", "", None, []),
     ("Comptoir ouest", "jaune", "", None, []),
     ("Marché", "jaune", "", None, []),
@@ -48,8 +51,8 @@ AGE_2 = [
     ("Verrerie II", "gris", "", "V", []),
     ("Presse II", "gris", "", "Y", []),
     ("Aqueduc", "bleu", "PPP", 5, ["Bains"]),
-    ("Temple", "bleu", "BAV", 3, ["Autel"]),
-    ("Statue", "bleu", "MMB", 4, ["Théâtre"]),
+    ("Temple", "bleu", "BAV", 4, []),
+    ("Statue", "bleu", "MMB", 4, []),
     ("Tribunal", "bleu", "AAT", 4, ["Scriptorium"]),
     ("Forum", "jaune", "AA", None, ["Comptoir est", "Comptoir ouest"]),
     ("Caravansérail", "jaune", "BB", None, ["Marché"]),
@@ -63,15 +66,15 @@ AGE_2 = [
     ("École", "vert", "BY", "tablette", []),
 ]
 AGE_3 = [
-    ("Panthéon", "bleu", "AAMYTV", 7, ["Temple"]),
-    ("Jardins", "bleu", "AAB", 5, ["Statue"]),
-    ("Hôtel de ville", "bleu", "PPMV", 6, []),
+    ("Panthéon", "bleu", "AAMYTV", 7, ["Autel"]),
+    ("Jardins", "bleu", "AAB", 5, ["Théâtre"]),
+    ("Hôtel de ville", "bleu", "PPPV", 6, []),
     ("Palace", "bleu", "BPAMVYT", 8, []),
     ("Sénat", "bleu", "BBPM", 6, ["Bibliothèque"]),
     ("Port", "jaune", "BMT", None, ["Forum"]),
     ("Phare", "jaune", "PV", None, ["Caravansérail"]),
-    ("Arène", "jaune", "PPM", None, ["Dispensaire"]),
-    ("Fortifications", "rouge", "MMMP", 3, ["Muraille"]),
+    ("Arène", "jaune", "AAM", None, ["Dispensaire"]),
+    ("Fortifications", "rouge", "MMMA", 3, ["Muraille"]),
     ("Arsenal", "rouge", "BBMT", 3, []),
     ("Atelier de siège", "rouge", "AAAB", 3, ["Laboratoire"]),
     ("Loge", "vert", "AAYT", "compas", ["Dispensaire"]),
@@ -83,27 +86,42 @@ AGE_3 = [
 # 5 guildes sur 10 sont tirées au hasard à 3 joueurs (nombre de joueurs + 2)
 GUILDES = [
     ("Guilde des travailleurs", "violet", "MMAPB", None, []),
-    ("Guilde des artisans", "violet", "MMPP", None, []),
+    ("Guilde des artisans", "violet", "PPM", None, []),
     ("Guilde des commerçants", "violet", "TYV", None, []),
     ("Guilde des philosophes", "violet", "AAATY", None, []),
-    ("Guilde des espions", "violet", "AAAV", None, []),
-    ("Guilde des stratèges", "violet", "MMPT", None, []),
+    ("Guilde des espions", "violet", "AAV", None, []),
+    ("Guilde des décorateurs", "violet", "MMPT", None, []),
     ("Guilde des armateurs", "violet", "BBBYV", None, []),
     ("Guilde des scientifiques", "violet", "BBMMY", None, []),
     ("Guilde des magistrats", "violet", "BBBPT", None, []),
-    ("Guilde des bâtisseurs", "violet", "PPAAV", None, []),
+    ("Guilde des bâtisseurs", "violet", "PPPAAV", None, []),
 ]
 NB_GUILDES_EN_JEU = 5
 
-# (nom, ressource de départ, [(coût, points, effet)] par étage)
+# (nom, ressource de départ, [(coût, points, effets)] par étage)
+# effets : bouclier(s), pieces (nombre), science (symbole au choix), brun / gris (ressource au
+# choix chaque tour), defausse (construire une carte de la défausse), double (jouer aussi la
+# 7e carte de chaque âge), et les constructions gratuites : couleur (1re carte de chaque
+# couleur), premiere / derniere (1re / dernière carte de chaque âge)
 MERVEILLES = [
-    ("Gizeh", "P", [("PP", 3, ""), ("BBB", 5, ""), ("PPPP", 7, "")]),
-    ("Rhodes", "M", [("BB", 3, ""), ("AAA", 0, "boucliers"), ("MMMM", 7, "")]),
-    ("Alexandrie", "V", [("PP", 3, ""), ("MM", 0, "brun_au_choix"), ("VV", 7, "")]),
-    ("Éphèse", "Y", [("PP", 3, ""), ("BB", 0, "neuf_pieces"), ("YY", 7, "")]),
-    ("Babylone", "A", [("AA", 3, ""), ("BBB", 0, "science"), ("AAAA", 7, "")]),
-    ("Olympie", "B", [("BB", 3, ""), ("PP", 0, "gratuite"), ("MM", 7, "")]),
-    ("Halicarnasse", "T", [("AA", 3, ""), ("MMM", 0, "defausse"), ("TT", 7, "")]),
+    ("Gizeh jour", "P", [("BB", 3, {}), ("AAT", 5, {}), ("PPPP", 7, {})]),
+    ("Gizeh nuit", "P", [("BB", 3, {}), ("PPP", 5, {}), ("AAA", 5, {}), ("PPPPY", 7, {})]),
+    ("Rhodes jour", "M", [("BB", 3, {}), ("AAA", 0, {"bouclier": 2}), ("MMMM", 7, {})]),
+    ("Rhodes nuit", "M", [("PPP", 3, {"bouclier": 1, "pieces": 3}),
+                          ("MMMM", 4, {"bouclier": 1, "pieces": 4})]),
+    ("Alexandrie jour", "V", [("PP", 3, {}), ("MM", 0, {"brun": 1}), ("YT", 7, {})]),
+    ("Alexandrie nuit", "V", [("AA", 0, {"brun": 1}), ("MMM", 0, {"gris": 1}), ("BBBB", 7, {})]),
+    ("Éphèse jour", "Y", [("AA", 3, {}), ("BB", 0, {"pieces": 9}), ("MMV", 7, {})]),
+    ("Éphèse nuit", "Y", [("PP", 2, {"pieces": 4}), ("BB", 3, {"pieces": 4}),
+                          ("MMT", 5, {"pieces": 4})]),
+    ("Babylone jour", "B", [("AA", 3, {}), ("MMT", 0, {"science": 1}), ("BBBB", 7, {})]),
+    ("Babylone nuit", "B", [("PP", 0, {"double": 1}), ("AAAV", 0, {"science": 1})]),
+    ("Olympie jour", "A", [("PP", 3, {}), ("BB", 0, {"couleur": 1}), ("AAA", 7, {})]),
+    ("Olympie nuit", "A", [("MM", 2, {"premiere": 1}), ("AAA", 3, {"derniere": 1}),
+                           ("VYT", 5, {})]),
+    ("Halicarnasse jour", "T", [("MM", 3, {}), ("VY", 0, {"defausse": 1}), ("PPP", 7, {})]),
+    ("Halicarnasse nuit", "T", [("AA", 2, {"defausse": 1}), ("VY", 1, {"defausse": 1}),
+                                ("BBB", 0, {"defausse": 1})]),
 ]
 
 CARTES = AGE_1 + AGE_2 + AGE_3 + GUILDES
@@ -134,12 +152,25 @@ JUMELLE = np.full(NC, -1, np.int64)
 for _n in ("Métier à tisser", "Verrerie", "Presse"):
     JUMELLE[ID[_n + " I"]], JUMELLE[ID[_n + " II"]] = ID[_n + " II"], ID[_n + " I"]
 
-NOMS_MERVEILLES = [m[0] for m in MERVEILLES]
+NOMS_MERVEILLES = [m[0] for m in MERVEILLES]  # numéro // 2 = la cité, pair = jour
+NM = len(MERVEILLES)
 M_PROD = np.array([_cout(m[1]) for m in MERVEILLES], np.int64)
-M_COUT = np.array([[_cout(e[0]) for e in m[2]] for m in MERVEILLES], np.int64)
-M_POINTS = np.array([[e[1] for e in m[2]] for m in MERVEILLES], np.int64)
-EFFETS = ["", "boucliers", "brun_au_choix", "neuf_pieces", "science", "gratuite", "defausse"]
-M_EFFET = np.array([[EFFETS.index(e[2]) for e in m[2]] for m in MERVEILLES], np.int64)
+M_ETAGES = np.array([len(m[2]) for m in MERVEILLES], np.int64)
+
+
+def _etages(valeur):
+    """Tableau [merveille, étage] complété par des zéros jusqu'à 4 étages."""
+    vide = ("", 0, {})
+    return np.array([[valeur(e) for e in m[2] + [vide] * (4 - len(m[2]))] for m in MERVEILLES],
+                    np.int64)
+
+
+M_COUT = _etages(lambda e: _cout(e[0]))
+M_POINTS = _etages(lambda e: e[1])
+M_BOUCLIERS, M_PIECES, M_SCIENCE, M_BRUN, M_GRIS, M_DEFAUSSE, M_DOUBLE, M_COULEUR, M_PREMIERE, \
+    M_DERNIERE = (_etages(lambda e, k=k: e[2].get(k, 0)) for k in (
+        "bouclier", "pieces", "science", "brun", "gris", "defausse", "double", "couleur",
+        "premiere", "derniere"))
 
 
 def _simple(texte):

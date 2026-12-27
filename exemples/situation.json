@@ -2,7 +2,7 @@
   "age": 2,
   "tour": 2,
   "moi": {
-    "merveille": "Gizeh",
+    "merveille": "Gizeh jour",
     "pieces": 4,
     "etages": 1,
     "points_guerre": 0,
@@ -10,13 +10,13 @@
     "cartes": ["Chantier", "Presse I", "Scriptorium", "Atelier", "Autel", "Briqueterie"]
   },
   "voisin_gauche": {
-    "merveille": "Rhodes",
+    "merveille": "Rhodes nuit",
     "pieces": 5,
     "points_guerre": 2,
     "cartes": ["Filon", "Fosse argileuse", "Caserne", "Palissade", "Verrerie I", "Théâtre", "Muraille"]
   },
   "voisin_droite": {
-    "merveille": "Éphèse",
+    "merveille": "Éphèse jour",
     "pieces": 6,
     "defaites": 1,
     "cartes": ["Cavité", "Exploitation forestière", "Bains", "Marché", "Métier à tisser I", "Comptoir est", "Aqueduc"]
